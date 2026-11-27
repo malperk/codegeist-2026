@@ -1,0 +1,302 @@
+[
+ {
+  "case_id": "CLOSURE-D4J-10",
+  "issue": "closure-compiler-821",
+  "test": "com.google.javascript.jscomp.PeepholeFoldConstantsTest::testIssue821",
+  "results": {
+   "buggy": "FAIL",
+   "fixed": "PASS",
+   "bic": "NOCOMPILE",
+   "bic_parent": "NOCOMPILE"
+  },
+  "seconds": {
+   "buggy": 20.5,
+   "fixed": 24.2,
+   "bic": 8.7,
+   "bic_parent": 9.5
+  },
+  "as_expected": {
+   "buggy": true,
+   "fixed": true,
+   "bic": false,
+   "bic_parent": true
+  },
+  "errors": {
+   "bic": "ptions)\n    compiler.init(\n            ^\n    method Compiler.init(JSSourceFile[],JSSourceFile[],CompilerOptions) is not applicable\n      (argument mismatch; ImmutableList<SourceFile> cannot be converted to JSSourceFile[])\n    method Compiler.init(List<JSSourceFile>,List<JSSourceFile>,CompilerOptions) is not applicable\n      (argument mismatch; ImmutableList<SourceFile> cannot be converted to List<JSSourceFile>)\n    method Compiler.init(JSSourceFile[],JSModule[],CompilerOptions) is not applicable\n      (argument mismatch; ImmutableList<SourceFile> cannot be converted to JSSourceFile[])\n2 errors",
+   "bic_parent": "ptions)\n    compiler.init(\n            ^\n    method Compiler.init(JSSourceFile[],JSSourceFile[],CompilerOptions) is not applicable\n      (argument mismatch; ImmutableList<SourceFile> cannot be converted to JSSourceFile[])\n    method Compiler.init(List<JSSourceFile>,List<JSSourceFile>,CompilerOptions) is not applicable\n      (argument mismatch; ImmutableList<SourceFile> cannot be converted to List<JSSourceFile>)\n    method Compiler.init(JSSourceFile[],JSModule[],CompilerOptions) is not applicable\n      (argument mismatch; ImmutableList<SourceFile> cannot be converted to JSSourceFile[])\n2 errors"
+  }
+ },
+ {
+  "case_id": "CLOSURE-D4J-17",
+  "issue": "closure-compiler-688",
+  "test": "com.google.javascript.jscomp.TypeCheckTest::testIssue688",
+  "results": {
+   "buggy": "FAIL",
+   "fixed": "PASS",
+   "bic": "NOCOMPILE",
+   "bic_parent": "NOCOMPILE"
+  },
+  "seconds": {
+   "buggy": 20.7,
+   "fixed": 24.2,
+   "bic": 8.8,
+   "bic_parent": 9.6
+  },
+  "as_expected": {
+   "buggy": true,
+   "fixed": true,
+   "bic": false,
+   "bic_parent": true
+  },
+  "errors": {
+   "bic": "ument mismatch; ArrayList<SourceFile> cannot be converted to JSSourceFile[])\ntest/com/google/javascript/jscomp/TypeCheckTest.java:353: error: cannot find symbol\n    Node n = compiler.getInput(new InputId(\"[testcode]\")).getAstRoot(compiler);\n                                   ^\n  symbol:   class InputId\n  location: class TypeCheckTest\ntest/com/google/javascript/jscomp/TypeCheckTest.java:354: error: cannot find symbol\n    Node externsNode = compiler.getInput(new InputId(\"[externs]\"))\n                                             ^\n  symbol:   class InputId\n  location: class TypeCheckTest\n9 errors",
+   "bic_parent": "ument mismatch; ArrayList<SourceFile> cannot be converted to JSSourceFile[])\ntest/com/google/javascript/jscomp/TypeCheckTest.java:353: error: cannot find symbol\n    Node n = compiler.getInput(new InputId(\"[testcode]\")).getAstRoot(compiler);\n                                   ^\n  symbol:   class InputId\n  location: class TypeCheckTest\ntest/com/google/javascript/jscomp/TypeCheckTest.java:354: error: cannot find symbol\n    Node externsNode = compiler.getInput(new InputId(\"[externs]\"))\n                                             ^\n  symbol:   class InputId\n  location: class TypeCheckTest\n9 errors"
+  }
+ },
+ {
+  "case_id": "CLOSURE-D4J-30",
+  "issue": "closure-compiler-698",
+  "test": "com.google.javascript.jscomp.FlowSensitiveInlineVariablesTest::testInlineAcrossSideEffect1",
+  "results": {
+   "buggy": "FAIL",
+   "fixed": "PASS",
+   "bic": "FAIL",
+   "bic_parent": "FAIL"
+  },
+  "seconds": {
+   "buggy": 20.6,
+   "fixed": 24.0,
+   "bic": 9.5,
+   "bic_parent": 10.0
+  },
+  "as_expected": {
+   "buggy": true,
+   "fixed": true,
+   "bic": true,
+   "bic_parent": false
+  },
+  "errors": {}
+ },
+ {
+  "case_id": "CLOSURE-D4J-52",
+  "issue": "closure-compiler-569",
+  "test": "com.google.javascript.jscomp.CodePrinterTest::testNumericKeys",
+  "results": {
+   "buggy": "FAIL",
+   "fixed": "PASS",
+   "bic": "NOCOMPILE",
+   "bic_parent": "NOCOMPILE"
+  },
+  "seconds": {
+   "buggy": 19.4,
+   "fixed": 21.9,
+   "bic": 8.5,
+   "bic_parent": 8.4
+  },
+  "as_expected": {
+   "buggy": true,
+   "fixed": true,
+   "bic": false,
+   "bic_parent": true
+  },
+  "errors": {
+   "bic": "RESULT NOCOMPILE test compile\ntest/com/google/javascript/jscomp/CodePrinterTest.java:20: error: cannot find symbol\nimport com.google.javascript.rhino.InputId;\n                                  ^\n  symbol:   class InputId\n  location: package com.google.javascript.rhino\ntest/com/google/javascript/jscomp/CodePrinterTest.java:43: error: cannot find symbol\n      externs.setInputId(new InputId(\"externs\"));\n                             ^\n  symbol:   class InputId\n  location: class CodePrinterTest\n2 errors",
+   "bic_parent": "RESULT NOCOMPILE test compile\ntest/com/google/javascript/jscomp/CodePrinterTest.java:20: error: cannot find symbol\nimport com.google.javascript.rhino.InputId;\n                                  ^\n  symbol:   class InputId\n  location: package com.google.javascript.rhino\ntest/com/google/javascript/jscomp/CodePrinterTest.java:43: error: cannot find symbol\n      externs.setInputId(new InputId(\"externs\"));\n                             ^\n  symbol:   class InputId\n  location: class CodePrinterTest\n2 errors"
+  }
+ },
+ {
+  "case_id": "CLOSURE-D4J-59",
+  "issue": "closure-compiler-521",
+  "test": "com.google.javascript.jscomp.CommandLineRunnerTest::testCheckGlobalThisOff",
+  "results": {
+   "buggy": "FAIL",
+   "fixed": "PASS",
+   "bic": "FAIL",
+   "bic_parent": "FAIL"
+  },
+  "seconds": {
+   "buggy": 26.3,
+   "fixed": 25.4,
+   "bic": 15.0,
+   "bic_parent": 11.4
+  },
+  "as_expected": {
+   "buggy": true,
+   "fixed": true,
+   "bic": true,
+   "bic_parent": false
+  },
+  "errors": {}
+ },
+ {
+  "case_id": "CLOSURE-D4J-61",
+  "issue": "closure-compiler-501",
+  "test": "com.google.javascript.jscomp.PeepholeRemoveDeadCodeTest::testCall1",
+  "results": {
+   "buggy": "FAIL",
+   "fixed": "PASS",
+   "bic": "FAIL",
+   "bic_parent": "PASS"
+  },
+  "seconds": {
+   "buggy": 23.7,
+   "fixed": 24.0,
+   "bic": 29.6,
+   "bic_parent": 26.3
+  },
+  "as_expected": {
+   "buggy": true,
+   "fixed": true,
+   "bic": true,
+   "bic_parent": true
+  },
+  "errors": {}
+ },
+ {
+  "case_id": "CLOSURE-D4J-64",
+  "issue": "closure-compiler-489",
+  "test": "com.google.javascript.jscomp.CommandLineRunnerTest::testES5StrictUseStrictMultipleInputs",
+  "results": {
+   "buggy": "FAIL",
+   "fixed": "PASS",
+   "bic": "FAIL",
+   "bic_parent": "FAIL"
+  },
+  "seconds": {
+   "buggy": 12.4,
+   "fixed": 10.0,
+   "bic": 11.5,
+   "bic_parent": 9.6
+  },
+  "as_expected": {
+   "buggy": true,
+   "fixed": true,
+   "bic": true,
+   "bic_parent": false
+  },
+  "errors": {}
+ },
+ {
+  "case_id": "CLOSURE-D4J-66",
+  "issue": "closure-compiler-482",
+  "test": "com.google.javascript.jscomp.TypeCheckTest::testGetTypedPercent5",
+  "results": {
+   "buggy": "FAIL",
+   "fixed": "PASS",
+   "bic": "FAIL",
+   "bic_parent": "FAIL"
+  },
+  "seconds": {
+   "buggy": 11.3,
+   "fixed": 9.9,
+   "bic": 10.2,
+   "bic_parent": 9.0
+  },
+  "as_expected": {
+   "buggy": true,
+   "fixed": true,
+   "bic": true,
+   "bic_parent": false
+  },
+  "errors": {}
+ },
+ {
+  "case_id": "CLOSURE-D4J-92",
+  "issue": "closure-compiler-261",
+  "test": "com.google.javascript.jscomp.ProcessClosurePrimitivesTest::testProvideInIndependentModules4",
+  "results": {
+   "buggy": "FAIL",
+   "fixed": "PASS",
+   "bic": "FAIL",
+   "bic_parent": "PASS"
+  },
+  "seconds": {
+   "buggy": 12.6,
+   "fixed": 11.1,
+   "bic": 10.7,
+   "bic_parent": 15.1
+  },
+  "as_expected": {
+   "buggy": true,
+   "fixed": true,
+   "bic": true,
+   "bic_parent": true
+  },
+  "errors": {}
+ },
+ {
+  "case_id": "CLOSURE-D4J-104",
+  "issue": "closure-compiler-114",
+  "test": "com.google.javascript.rhino.jstype.UnionTypeTest::testGreatestSubtypeUnionTypes5",
+  "results": {
+   "buggy": "FAIL",
+   "fixed": "PASS",
+   "bic": "FAIL",
+   "bic_parent": "PASS"
+  },
+  "seconds": {
+   "buggy": 11.4,
+   "fixed": 8.6,
+   "bic": 9.7,
+   "bic_parent": 12.1
+  },
+  "as_expected": {
+   "buggy": true,
+   "fixed": true,
+   "bic": true,
+   "bic_parent": true
+  },
+  "errors": {}
+ },
+ {
+  "case_id": "CLOSURE-D4J-115",
+  "issue": "closure-compiler-1101",
+  "test": "com.google.javascript.jscomp.InlineFunctionsTest::testBug4944818",
+  "results": {
+   "buggy": "FAIL",
+   "fixed": "PASS",
+   "bic": "FAIL",
+   "bic_parent": "PASS"
+  },
+  "seconds": {
+   "buggy": 28.3,
+   "fixed": 17.5,
+   "bic": 19.0,
+   "bic_parent": 12.3
+  },
+  "as_expected": {
+   "buggy": true,
+   "fixed": true,
+   "bic": true,
+   "bic_parent": true
+  },
+  "errors": {}
+ },
+ {
+  "case_id": "CLOSURE-D4J-133",
+  "issue": "closure-compiler-919",
+  "test": "com.google.javascript.jscomp.parsing.JsDocInfoParserTest::testTextExtents",
+  "results": {
+   "buggy": "FAIL",
+   "fixed": "PASS",
+   "bic": "NOCOMPILE",
+   "bic_parent": "NOCOMPILE"
+  },
+  "seconds": {
+   "buggy": 21.5,
+   "fixed": 16.7,
+   "bic": 6.7,
+   "bic_parent": 7.0
+  },
+  "as_expected": {
+   "buggy": true,
+   "fixed": true,
+   "bic": false,
+   "bic_parent": true
+  },
+  "errors": {
+   "bic": "     ^\n  symbol:   class Comment\n  location: class JsDocInfoParserTest\ntest/com/google/javascript/jscomp/parsing/JsDocInfoParserTest.java:311: error: cannot find symbol\n        new Comment(0, 0, CommentType.JSDOC, comment),\n                          ^\n  symbol:   variable CommentType\n  location: class JsDocInfoParserTest\ntest/com/google/javascript/jscomp/parsing/JsDocInfoParserTest.java:342: error: cannot find symbol\n        expected, resolve(te).getTemplateTypeMap().getTemplateType(key));\n                             ^\n  symbol:   method getTemplateTypeMap()\n  location: class JSType\n48 errors",
+   "bic_parent": "     ^\n  symbol:   class Comment\n  location: class JsDocInfoParserTest\ntest/com/google/javascript/jscomp/parsing/JsDocInfoParserTest.java:311: error: cannot find symbol\n        new Comment(0, 0, CommentType.JSDOC, comment),\n                          ^\n  symbol:   variable CommentType\n  location: class JsDocInfoParserTest\ntest/com/google/javascript/jscomp/parsing/JsDocInfoParserTest.java:342: error: cannot find symbol\n        expected, resolve(te).getTemplateTypeMap().getTemplateType(key));\n                             ^\n  symbol:   method getTemplateTypeMap()\n  location: class JSType\n48 errors"
+  }
+ }
+]

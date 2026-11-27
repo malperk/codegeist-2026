@@ -154,7 +154,7 @@ def class_exists(git_dir: str, commit: str, cls: str) -> bool:
     names = {cls, cls.replace("org.apache.commons.lang3.", "org.apache.commons.lang."),
              cls.replace("org.apache.commons.lang.", "org.apache.commons.lang3.")}
     for name in names:
-        for d in ("src/main/java", "src/java"):
+        for d in ("src/main/java", "src/java", "src"):  # Commons Lang layouts, then Closure's
             path = f"{d}/{name.replace('.', '/')}.java"
             if subprocess.run(["git", "--git-dir", git_dir, "cat-file", "-e", f"{commit}:{path}"],
                               capture_output=True).returncode == 0:
@@ -175,7 +175,7 @@ def moved_sources(git_dir: str, commit: str) -> list[str]:
     out = subprocess.run(["git", "--git-dir", git_dir, "show", "-M", "--diff-filter=DR",
                           "--name-only", "--format=", commit],
                          capture_output=True, text=True, check=True).stdout.split()
-    return [f for f in out if f.endswith(".java") and f.startswith(("src/java/", "src/main/java/"))]
+    return [f for f in out if f.endswith(".java") and f.startswith(("src/java/", "src/main/java/", "src/com/"))]
 
 
 if __name__ == "__main__":

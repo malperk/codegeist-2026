@@ -16,7 +16,9 @@ Needs .cache/bench_url and .cache/bench_token (created at setup, never committed
 from __future__ import annotations
 
 import csv
+import html
 import json
+import re
 import subprocess
 import sys
 import urllib.request
@@ -51,7 +53,9 @@ def jira_time(s: str) -> datetime:
 
 
 def lookup(case_id: str) -> dict:
-    for path in [ROOT / "benchmark/cases.csv", *sorted((ROOT / "benchmark").glob("controls*.csv"))]:
+    paths = [ROOT / "benchmark/cases.csv", *sorted((ROOT / "benchmark").glob("controls*.csv")),
+             ROOT / "benchmark/closure/cases.csv", ROOT / "benchmark/closure/controls.csv"]
+    for path in paths:
         for row in csv.DictReader(open(path)):
             if row.get("case_id", row.get("control_id")) == case_id:
                 return row
@@ -101,8 +105,57 @@ def mirror_text(issue: str, cutoff: datetime | None) -> tuple[str, str, list[str
     return data["summary"], desc + note, [c[:60] for c in kept]
 
 
+CLOSURE_GIT = str(ROOT / ".cache" / "closure-compiler.git")
+
+
+def closure_text(report_url: str, cutoff: datetime | None) -> tuple[str, str, list[str]]:
+    """Google Code archive issue -> summary, description and comments before the cutoff.
+
+    The archive anonymises authors, so comments carry no role label (see closure/BENCHMARK.md).
+    """
+    data = json.load(urllib.request.urlopen(report_url, timeout=60))
+    def clean(t: str) -> str:
+        return html.unescape(re.sub(r"</?b>", "", t or "")).strip()
+    first, rest = data["comments"][0], data["comments"][1:]
+    kept = []
+    for i, c in enumerate(rest, 1):
+        at = datetime.fromtimestamp(c["timestamp"], timezone.utc)
+        if (cutoff is None or at < cutoff) and clean(c.get("content")):
+            kept.append(f"--- Comment {i} ({at.date()}):\n{clean(c['content'])}")
+    created = datetime.fromtimestamp(first["timestamp"], timezone.utc).date()
+    desc = clean(first.get("content")) + ("\n\n" + "\n\n".join(kept) if kept else "")
+    note = f"\n\n(Mirrored from the Google Code archive of Closure Compiler, issue {data['id']}, reported {created}.)"
+    return data["summary"], desc + note, [k[:60] for k in kept]
+
+
+def create_closure(case_id: str, row: dict) -> None:
+    kind = row.get("kind", "case")
+    if kind == "planted_wrong_fix":
+        rev = dict(p.split("=") for p in row["revision"].split(";"))
+        buggy, fixed = rev["buggy"], rev["claimed_fix"]
+    elif kind == "not_a_bug":
+        buggy, fixed = row["revision"], ""
+    else:
+        buggy, fixed = row["buggy_commit"], row["fixed_commit"]
+    cutoff = None
+    if "fixed_commit" in row or kind == "planted_wrong_fix":
+        real_fix = row.get("fixed_commit") or lookup(case_id.replace("CCTRL-WRONGFIX-", ""))["fixed_commit"]
+        out = subprocess.run(["git", "--git-dir", CLOSURE_GIT, "log", "-1", "--format=%cI", real_fix],
+                             capture_output=True, text=True, check=True).stdout.strip()
+        cutoff = datetime.fromisoformat(out)
+    summary, description, kept = closure_text(row["report_url"], cutoff)
+    num = row["issue"].rsplit("-", 1)[1]
+    out = call({"op": "create", "projectKey": PROJECT, "summary": f"[closure-compiler #{num}] {summary}",
+                "description": description, "revision": buggy, "fixed": fixed, "caseId": case_id,
+                "repo": "closure-compiler"})
+    print(json.dumps({"case": case_id, "issueKey": out.get("issueKey"), "comments_kept": len(kept),
+                      "response": out if "issueKey" not in out else None}))
+
+
 def create(case_id: str) -> None:
     row = lookup(case_id)
+    if case_id.startswith(("CLOSURE-", "CCTRL-")):
+        return create_closure(case_id, row)
     kind = row.get("kind", "case")
     if kind == "planted_wrong_fix":
         rev = dict(p.split("=") for p in row["revision"].split(";"))

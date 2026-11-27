@@ -38,6 +38,9 @@ import re
 import subprocess
 
 GIT = os.environ.get("RUNNER_GIT", "/opt/commons-lang.git")
+# Codebases the runner can build; a request names one by key (default: Commons Lang).
+REPOS = {"commons-lang": GIT,
+         "closure-compiler": os.environ.get("RUNNER_GIT_CLOSURE", "/opt/closure-compiler.git")}
 APP_ID = os.environ.get("FORGE_APP_ID", "")  # ari:cloud:ecosystem::app/<uuid>
 JWKS_URL = "https://forge.cdn.prod.atlassian-dev.net/.well-known/jwks.json"
 ALLOW_UNAUTH = os.environ.get("ALLOW_UNAUTHENTICATED") == "1"
@@ -74,15 +77,15 @@ def write_test(test: str, source: str) -> str:
     return d
 
 
-def public_api(commit: str, test: str, source: str, limit: int = 60) -> list[str]:
+def public_api(git_dir: str, commit: str, test: str, source: str, limit: int = 60) -> list[str]:
     """Public method signatures of the class under test at commit, those the test calls first."""
     cls = class_under_test(test)
     if not cls:
         return []
     text = None
     for name in (cls, cls.replace(".lang3.", ".lang.")):
-        for d in ("src/main/java", "src/java"):
-            r = subprocess.run(["git", "--git-dir", GIT, "show", f"{commit}:{d}/{name.replace('.', '/')}.java"],
+        for d in ("src/main/java", "src/java", "src"):
+            r = subprocess.run(["git", "--git-dir", git_dir, "show", f"{commit}:{d}/{name.replace('.', '/')}.java"],
                                capture_output=True)
             if r.returncode == 0:
                 text = r.stdout.decode("utf-8", "replace")
@@ -104,12 +107,13 @@ def public_api(commit: str, test: str, source: str, limit: int = 60) -> list[str
 
 def check(req: dict) -> dict:
     d = write_test(req["test"], req["source"])
-    r = run(GIT, req["commit"], req["test"], d, timeout=30)
+    git_dir = REPOS[req.get("repo") or "commons-lang"]
+    r = run(git_dir, req["commit"], req["test"], d, timeout=30)
     out = r.get("log_tail") or r.get("reason") or ""
     out = re.sub(r"/(?:w|tmp)/[\w./-]*?(src/)", r"\1", out).replace("src/src/", "src/")
     body = {"result": r["result"], "commit": req["commit"], "seconds": r.get("seconds"), "output": out[-3000:]}
     if r["result"] == "NOCOMPILE":
-        body["api"] = public_api(req["commit"], req["test"], req["source"])
+        body["api"] = public_api(git_dir, req["commit"], req["test"], req["source"])
     return body
 
 
@@ -117,7 +121,7 @@ def run_job(job_id: str, req: dict) -> None:
     job = jobs[job_id]
     try:
         d = write_test(req["test"], req["source"])
-        job["result"] = bisect(GIT, req["buggy"], req["fixed"], req["test"], d,
+        job["result"] = bisect(REPOS[req.get("repo") or "commons-lang"], req["buggy"], req["fixed"], req["test"], d,
                                log=lambda m: job["log"].append(m))
         job["status"] = "done"
     except Exception as e:
@@ -160,6 +164,7 @@ class Handler(BaseHTTPRequestHandler):
                     assert isinstance(req.get(k), str) and req[k], k
                 assert re.fullmatch(r"[0-9a-f]{7,40}", req["commit"]), "commit"
                 assert re.fullmatch(r"[\w.$]+::test\w*", req["test"]), "test must be pkg.Class::testMethod"
+                assert (req.get("repo") or "commons-lang") in REPOS, "unknown repo"
             except Exception as e:
                 return self.send(400, {"error": f"bad request: {e}"})
             try:
@@ -172,11 +177,12 @@ class Handler(BaseHTTPRequestHandler):
                 assert isinstance(req.get(k), str) and req[k], k
             req["fixed"] = req.get("fixed") or ""  # optional: only the benchmark knows it
             assert "::" in req["test"], "test must be pkg.Class::method"
+            assert (req.get("repo") or "commons-lang") in REPOS, "unknown repo"
         except Exception as e:
             return self.send(400, {"error": f"bad request: {e}"})
         job_id = uuid.uuid4().hex[:12]
         with lock:
-            jobs[job_id] = {"id": job_id, "status": "running", "request": {k: req[k] for k in ("buggy", "fixed", "test")},
+            jobs[job_id] = {"id": job_id, "status": "running", "request": {k: req.get(k) for k in ("buggy", "fixed", "test", "repo")},
                             "result": None, "log": []}
         threading.Thread(target=run_job, args=(job_id, req), daemon=True).start()
         self.send(202, {"id": job_id})

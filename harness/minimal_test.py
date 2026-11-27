@@ -91,7 +91,11 @@ def minimal(src: str, method: str) -> str:
         n = name.group(1)
         if n == method:
             found = True
-        is_test = n.startswith("test") or re.search(r"@Test\b", h)
+        # A JUnit 3 test takes no parameters; testTypes(String, String) and the like are helpers
+        # (Closure's test classes have many), so they are kept.
+        params = re.search(r"\(([^)]*)\)", h)
+        is_test = (n.startswith("test") and params is not None and not params.group(1).strip()) \
+            or re.search(r"@Test\b", h)
         if n == method or not is_test:
             kept.append(body[s:e])
     if not found:

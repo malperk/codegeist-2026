@@ -1,6 +1,7 @@
 import api, { route, invokeRemote } from '@forge/api';
 import { Queue } from '@forge/events';
 import { kvs } from '@forge/kvs';
+import { CODEBASES, DEFAULT_REPO } from './codebases';
 
 const queue = new Queue({ key: 'bisect-jobs' });
 const SHA = /^[0-9a-f]{7,40}$/;
@@ -14,6 +15,14 @@ function fingerprint(source) {
   let h = 2166136261;
   for (let i = 0; i < text.length; i += 1) h = Math.imul(h ^ text.charCodeAt(i), 16777619) >>> 0;
   return h.toString(16);
+}
+
+/** Codebase of the issue (issue property `bug-origin.repo`, default Commons Lang). */
+async function repoOf(issueKey) {
+  const prop = await api.asApp().requestJira(route`/rest/api/3/issue/${issueKey}/properties/bug-origin`);
+  if (!prop.ok) return DEFAULT_REPO;
+  const { value } = await prop.json();
+  return value?.repo in CODEBASES ? value.repo : DEFAULT_REPO;
 }
 
 /** Revision the bug was reported against: issue property first, then "Revision: <sha>" text. */
@@ -61,8 +70,10 @@ export async function getBugReport(payload) {
     const role = roles[c.author?.accountId] ? 'project member' : 'not a project member';
     return `Comment by ${c.author?.displayName} [${role}] (${c.created?.slice(0, 10)}):\n${c.body}`;
   });
-  return [`Issue ${issueKey} (${fields.issuetype?.name})`, `Summary: ${fields.summary}`,
-    `Description:\n${fields.description || '(none)'}`, ...comments].join('\n\n');
+  const cb = CODEBASES[await repoOf(issueKey)];
+  return [`Issue ${issueKey} (${fields.issuetype?.name})`, `Codebase: ${cb.name}`,
+    `Test conventions for this codebase:\n- ${cb.conventions.join('\n- ')}`,
+    `Summary: ${fields.summary}`, `Description:\n${fields.description || '(none)'}`, ...comments].join('\n\n');
 }
 
 /** A project member here is someone who may resolve issues in the project. */
@@ -104,7 +115,7 @@ export async function checkTest(payload) {
   try {
     r = await remote('/check', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ commit: revision, test: `${testClass}::${testMethod}`, source: testSource }),
+      body: JSON.stringify({ commit: revision, repo: await repoOf(issueKey), test: `${testClass}::${testMethod}`, source: testSource }),
     });
   } catch (e) {
     r = { result: 'ERROR', output: String(e).slice(0, 300) };
@@ -149,8 +160,9 @@ export async function startBisect(payload) {
       + 'Add a line "Revision: <commit sha>" to the description and ask again.';
   }
   const startedAt = new Date().toISOString();
-  await kvs.set(`job:${issueKey}`, { status: 'queued', startedAt, testClass, testMethod, revision });
-  await queue.push({ body: { issueKey, revision, testClass, testMethod, testSource, startedAt } });
+  const repo = await repoOf(issueKey);
+  await kvs.set(`job:${issueKey}`, { status: 'queued', startedAt, testClass, testMethod, revision, repo });
+  await queue.push({ body: { issueKey, revision, repo, testClass, testMethod, testSource, startedAt } });
   return `Started. Bug Origin will run the test on ${revision.slice(0, 10)} and bisect the history; `
     + `the result will be posted as a comment on ${issueKey} in a few minutes.`;
 }
@@ -188,13 +200,14 @@ function describe(result, url) {
 /** Queue consumer: hand the job to the runner, wait for it, post the outcome on the issue. */
 export async function runJob(event) {
   const { issueKey, revision, testClass, testMethod, testSource, startedAt } = event.body;
+  const repo = event.body.repo in CODEBASES ? event.body.repo : DEFAULT_REPO;
   const bench = await kvs.get(`bench:${issueKey}`); // benchmark only: never shown to the agent
   try {
     const { id } = await remote('/jobs', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        buggy: revision, fixed: bench?.fixed || '', test: `${testClass}::${testMethod}`, source: testSource,
+        buggy: revision, fixed: bench?.fixed || '', repo, test: `${testClass}::${testMethod}`, source: testSource,
       }),
     });
     const deadline = Date.now() + MAX_WAIT_MS;
@@ -207,9 +220,9 @@ export async function runJob(event) {
       : { confidence: 'abstain', reason: job.status === 'running' ? 'the bisection did not finish in time' : job.result?.error, evidence: {} };
     await kvs.set(`job:${issueKey}`, {
       status: 'done', startedAt, finishedAt: new Date().toISOString(), runnerJob: id,
-      testClass, testMethod, testSource, revision, result,
+      testClass, testMethod, testSource, revision, repo, result,
     });
-    await comment(issueKey, describe(result, 'https://github.com/apache/commons-lang/commit/'));
+    await comment(issueKey, describe(result, CODEBASES[repo].commitUrl));
   } catch (e) {
     await kvs.set(`job:${issueKey}`, { status: 'error', startedAt, error: String(e), testClass, testMethod, testSource, revision });
     await comment(issueKey, [`Bug Origin could not finish: ${String(e).slice(0, 300)}`]);
@@ -245,7 +258,7 @@ export async function benchmark(req) {
     if (!res.ok) return reply(res.status, created);
     await api.asApp().requestJira(route`/rest/api/3/issue/${created.key}/properties/bug-origin`, {
       method: 'PUT', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ revision: body.revision, caseId: body.caseId }),
+      body: JSON.stringify({ revision: body.revision, caseId: body.caseId, repo: body.repo || DEFAULT_REPO }),
     });
     await kvs.set(`bench:${created.key}`, { caseId: body.caseId, fixed: body.fixed || '' });
     return reply(200, { issueKey: created.key });
