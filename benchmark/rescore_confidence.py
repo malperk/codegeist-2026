@@ -26,7 +26,8 @@ for path in sys.argv[1:]:
         r = d["record"].get("result") or {}
         if r.get("previous_state") != "NOCOMPILE":
             continue
-        new, _ = born_or_moved(GIT, r["previous_commit"], r["answer"], class_under_test(r["test"]))
+        # Compile logs were not recorded before rule v3, so its missing-symbol check cannot be replayed.
+        new, _ = born_or_moved(GIT, r["previous_commit"], r["answer"], class_under_test(r["test"]), "")
         truth = TRUTH.get(d["case_id"])
         verdict = "control (any confident answer is false)" if truth is None else \
             ("correct" if r["answer"] == truth else "wrong")

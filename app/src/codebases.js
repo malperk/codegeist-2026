@@ -21,15 +21,18 @@ export const CODEBASES = {
     commitUrl: 'https://github.com/google/closure-compiler/commit/',
     conventions: [
       'Most reports give JavaScript input, a compilation level and the wrong output. Reproduce them '
-        + 'through the public compiler API in package com.google.javascript.jscomp: create a Compiler '
-        + 'and CompilerOptions, apply the level the report names with '
-        + 'CompilationLevel.X.setOptionsForCompilationLevel(options) (SIMPLE_OPTIMIZATIONS if none is '
-        + 'named; for ADVANCED_OPTIMIZATIONS also set any option the report mentions), compile the '
-        + 'report\'s JavaScript, and read compiler.toSource() and compiler.getErrors() / getWarnings().',
-      'Inputs: old revisions use JSSourceFile.fromCode(name, code); newer ones use '
-        + 'SourceFile.fromCode(name, code). Write JSSourceFile first; if check-test says it does not '
-        + 'compile, use what its API list shows. Pass an empty externs file unless the report needs '
-        + 'browser externs.',
+        + 'through the compiler API in package com.google.javascript.jscomp, with exactly this shape, '
+        + 'which compiles on every revision from 2009 to 2013 (newer helpers such as SourceFile or '
+        + 'lists of inputs do not exist on old revisions, and a test that cannot compile there cannot '
+        + 'find an old bug): Compiler compiler = new Compiler(); CompilerOptions options = new '
+        + 'CompilerOptions(); CompilationLevel.SIMPLE_OPTIMIZATIONS.setOptionsForCompilationLevel(options); '
+        + 'JSSourceFile[] externs = { JSSourceFile.fromCode("externs.js", "") }; JSSourceFile[] inputs = '
+        + '{ JSSourceFile.fromCode("input.js", code) }; compiler.compile(externs, inputs, options); '
+        + 'String out = compiler.toSource(); then compiler.getErrors() / getWarnings() if the report is '
+        + 'about a crash, error or warning.',
+      'Use the compilation level the report names (SIMPLE_OPTIMIZATIONS if none is named; '
+        + 'WHITESPACE_ONLY and ADVANCED_OPTIMIZATIONS also exist) and set only options the report '
+        + 'mentions. A crash shows up as an exception from compile(): let the test fail on it.',
       'Test class: CompilerBugOriginTest in package com.google.javascript.jscomp, unless the report '
         + 'or a comment names a specific compiler pass or class; then XBugOriginTest for that class X.',
       'Assert on what the report says is wrong: that the bad output does not appear, that code the '

@@ -146,7 +146,7 @@ def run_closure(git_dir: str, commit: str, test: str, overlay_from: str | None, 
         line = next((l for l in out.splitlines() if l.startswith("RESULT ")), "RESULT ERROR no result")
         return {"result": line.split()[1], "commit": commit, "test": test,
                 "seconds": round(time.time() - started, 1), "detail": line,
-                "log_tail": "\n".join(out.splitlines()[-15:])}
+                "log_tail": "\n".join(out.splitlines()[-40:])}
 
 
 def run(git_dir: str, commit: str, test: str, overlay_from: str | None, timeout: int = 300) -> dict:
@@ -218,7 +218,7 @@ cd src && timeout {timeout} java -cp "../out/test:../out/main:{test_dir}:$(echo 
         verdict = line.split()[1]
         return {"result": verdict, "commit": commit, "test": test, "source_level": source,
                 "seconds": round(time.time() - started, 1), "detail": line,
-                "log_tail": "\n".join(out.splitlines()[-15:])}
+                "log_tail": "\n".join(out.splitlines()[-40:])}
 
 
 def main() -> None:

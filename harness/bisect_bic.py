@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -61,11 +62,13 @@ def bisect(git_dir: str, buggy: str, fixed: str, test: str, test_dir: str, log=N
            workers: int = int(os.environ.get("BISECT_WORKERS", "1"))) -> dict:
     started = time.time()
     runs: dict[str, str] = {}
+    logs: dict[str, str] = {}
 
     def state(commit: str) -> str:
         if commit not in runs:
             r = run(git_dir, commit, test, test_dir)
             runs[commit] = r["result"]
+            logs[commit] = r.get("log_tail", "")
             if log:
                 log(f"{commit[:10]} {r['result']} ({r.get('seconds', 0)}s)")
         return runs[commit]
@@ -82,24 +85,55 @@ def bisect(git_dir: str, buggy: str, fixed: str, test: str, test_dir: str, log=N
                              + (f", fixed revision: {runs.get(fixed)}" if fixed else "") + ")")
 
     chain = first_parent_chain(git_dir, buggy)
-    # Invariant: chain[lo] is good (or before the start of history), chain[hi] is bad.
-    # Each round probes up to `workers` commits in parallel (a k-ary search); with one worker
-    # this is ordinary bisection. ERROR commits are skipped, like `git bisect skip`.
-    lo, hi = -1, len(chain) - 1
     skipped: set[int] = set()
-    with ThreadPoolExecutor(workers) as pool:
+
+    def search(lo: int, hi: int) -> tuple[int, int]:
+        # Invariant: chain[lo] is good (or before the start of history), chain[hi] is bad.
+        # Each round probes up to `workers` commits in parallel (a k-ary search); with one worker
+        # this is ordinary bisection. ERROR commits are skipped, like `git bisect skip`.
         while hi - lo > 1:
             probes = pick(lo, hi, workers, skipped)
             if not probes:
                 break
             states = dict(zip(probes, pool.map(lambda i: state(chain[i]), probes)))
-            skipped |= {i for i, s in states.items() if s == "ERROR"}
+            skipped.update(i for i, s in states.items() if s == "ERROR")
             bad = [i for i, s in states.items() if s == "FAIL"]
             if bad:
                 hi = min(bad)
             good = [i for i, s in states.items() if s in GOOD and i < hi]
             if good:
                 lo = max(good)
+        return lo, hi
+
+    def nearest_compiling(before: int) -> int | None:
+        """Walk back from `before` in exponential steps (1, 2, 4, ...) to a commit where the test
+        compiles; None if it compiles nowhere back to the first commit."""
+        steps = sorted({before - 2 ** j for j in range(32) if before - 2 ** j >= 0}, reverse=True)
+        if steps and steps[-1] != 0:
+            steps.append(0)
+        for k in range(0, len(steps), workers):
+            batch = steps[k:k + workers]
+            states = dict(zip(batch, pool.map(lambda i: state(chain[i]), batch)))
+            for i in batch:  # nearest first
+                if states[i] in ("PASS", "FAIL"):
+                    return i
+        return None
+
+    with ThreadPoolExecutor(workers) as pool:
+        lo, hi = search(-1, len(chain) - 1)
+        # "Does not compile" counts as "bug absent" only at the start of the code's life. A test
+        # can also stop compiling in the middle of history (its helpers or the API it uses
+        # changed), and that island must not be mistaken for a clean past (Closure dev cases).
+        island = None
+        while hi - lo == 1 and lo >= 0 and runs[chain[lo]] == "NOCOMPILE" and not [i for i in skipped if lo < i < hi]:
+            j = nearest_compiling(lo)
+            if j is None:
+                break  # never compiled before: the code under test is new here
+            if runs[chain[j]] == "FAIL":
+                lo, hi = search(-1, j)  # the bug is older than the island: search again on the left
+                continue
+            island = (j, lo)  # passes at j, cannot compile up to lo: the bug arrived in between
+            break
     bic = chain[hi]
     between = [i for i in skipped if lo < i < hi]
     if hi - lo > 1 or between:
@@ -110,13 +144,18 @@ def bisect(git_dir: str, buggy: str, fixed: str, test: str, test_dir: str, log=N
     before = runs[chain[lo]]
     if before == "PASS":
         return result(answer=bic, confidence="high", previous_commit=chain[lo], previous_state=before)
-    conf, reason = born_or_moved(git_dir, chain[lo], bic, class_under_test(test))
+    if island:
+        j, k = island
+        return result(answer=bic, confidence="low", previous_commit=chain[lo], previous_state=before,
+                      reason=f"the test passes at {chain[j][:12]} but cannot compile on the {k - j} commits "
+                             f"after it, up to {chain[k][:12]}; the bug arrived somewhere in that window")
+    conf, reason = born_or_moved(git_dir, chain[lo], bic, class_under_test(test), logs.get(chain[lo], ""))
     return result(answer=bic, confidence=conf, previous_commit=chain[lo], previous_state=before,
                   **({"reason": reason} if reason else {}))
 
 
-def born_or_moved(git_dir: str, prev: str, bic: str, target: str | None) -> tuple[str, str]:
-    """Confidence when the commit before the BIC cannot compile the test (rule v2).
+def born_or_moved(git_dir: str, prev: str, bic: str, target: str | None, prev_log: str = "") -> tuple[str, str]:
+    """Confidence when the commit before the BIC cannot compile the test (rule v3).
 
     The test compiles from the BIC on because the code it calls appears there. That code was
     either born in the BIC (then the bug was born with it: medium) or moved in from elsewhere
@@ -127,12 +166,25 @@ def born_or_moved(git_dir: str, prev: str, bic: str, target: str | None) -> tupl
       EscapeUtils into StringEscapeUtils).
     Rule v1 called every "class already existed" case low; on held-out run 1 those four answers
     were all correct (new methods added to an existing class), so v1 was too cautious.
+    Rule v3 adds two checks, from the run-2 miss LANG-D4J-47 and Closure dev case CLOSURE-D4J-10:
+    - the compile error at the commit before names a symbol outside the class under test (another
+      class, a package): the test's scaffolding API is newer, not the code under test -> low;
+    - the commit renames a public method of the class under test (deletes one with the same
+      parameter list under another name) -> low.
     """
     if not target:
         return "low", "cannot tell which class the test is about"
     if not class_exists(git_dir, prev, target) and history_elsewhere(git_dir, prev, target):
         return "low", (f"{target} is new at this path but a file of that name already existed "
                        "elsewhere: the code was moved, so the bug may be older")
+    foreign = foreign_symbols(prev_log, target)
+    if foreign:
+        return "low", (f"the test needs {', '.join(sorted(foreign)[:3])}, which is newer than the code under "
+                       "test, so the bug may be older than this commit")
+    renamed = renamed_methods(git_dir, bic, target)
+    if renamed:
+        return "low", (f"this commit renames {renamed[0]} in {target.rsplit('.', 1)[-1]}: the code may be "
+                       "older under another name")
     moved = moved_sources(git_dir, bic)
     if moved:
         return "low", (f"this commit deletes or renames {len(moved)} source file(s) "
@@ -160,6 +212,45 @@ def class_exists(git_dir: str, commit: str, cls: str) -> bool:
                               capture_output=True).returncode == 0:
                 return True
     return False
+
+
+def foreign_symbols(log: str, target: str) -> set[str]:
+    """Names in javac's errors that are not the class under test (or members of it)."""
+    simple = target.rsplit(".", 1)[-1]
+    out = set()
+    for m in re.finditer(r"symbol:\s+(class|variable)\s+(\w+)", log):
+        if m.group(2)[:1].isupper() and m.group(2) != simple:
+            out.add(m.group(2))
+    for m in re.finditer(r"package ([\w.]+) does not exist", log):
+        out.add(m.group(1))
+    for m in re.finditer(r"location:\s+(?:class|interface)\s+([\w.]+)", log):
+        name = m.group(1).rsplit(".", 1)[-1]
+        if name != simple and not name.endswith(("BugOriginTest", "Test")):
+            out.add(name)
+    return out
+
+
+def renamed_methods(git_dir: str, commit: str, target: str) -> list[str]:
+    """Public methods of the class under test that the commit removes while adding a method with
+    the same parameter types under a new name (an in-file rename)."""
+    diff = subprocess.run(["git", "--git-dir", git_dir, "show", "--format=", "-U0", commit],
+                          capture_output=True, text=True).stdout
+    simple = target.rsplit(".", 1)[-1]
+    files = re.split(r"^diff --git ", diff, flags=re.M)
+    sig = re.compile(r"^([+-])\s*public\s+[\w<>\[\], ?]*?\s(\w+)\s*\(([^)]*)\)", re.M)
+    out = []
+    for f in files:
+        if not re.search(rf"/{simple}\.java\b", f.split("\n", 1)[0]):
+            continue
+        def types(params: str) -> tuple:
+            return tuple(" ".join(p.split()[:-1]).replace("final ", "") for p in params.split(",") if p.strip())
+        removed = {(m.group(2), types(m.group(3))) for m in sig.finditer(f) if m.group(1) == "-"}
+        added = {(m.group(2), types(m.group(3))) for m in sig.finditer(f) if m.group(1) == "+"}
+        added_names = {n for n, _ in added}
+        for name, t in removed:
+            if name not in added_names and any(t == t2 and n2 != name for n2, t2 in added):
+                out.append(name)
+    return out
 
 
 def history_elsewhere(git_dir: str, commit: str, cls: str) -> bool:
