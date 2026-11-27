@@ -5,6 +5,9 @@ recompute the confidence with harness.bisect_bic.born_or_moved and print old vs 
 the ground truth. This is a retrospective check on data the rule was designed after seeing;
 it is not a held-out result.
 
+Rule v3 needs the compiler output at the commit before the answer, which runs before v3 did not
+record; for those records this script reports "n/a (no compile log)" instead of guessing.
+
   python3 benchmark/rescore_confidence.py FILE.jsonl [FILE.jsonl ...]
 """
 
@@ -26,8 +29,11 @@ for path in sys.argv[1:]:
         r = d["record"].get("result") or {}
         if r.get("previous_state") != "NOCOMPILE":
             continue
-        # Compile logs were not recorded before rule v3, so its missing-symbol check cannot be replayed.
-        new, _ = born_or_moved(GIT, r["previous_commit"], r["answer"], class_under_test(r["test"]), "")
+        log = (d["record"].get("result") or {}).get("previous_log")
+        if log is None:
+            new = "n/a (no compile log)"
+        else:
+            new, _ = born_or_moved(GIT, r["previous_commit"], r["answer"], class_under_test(r["test"]), log)
         truth = TRUTH.get(d["case_id"])
         verdict = "control (any confident answer is false)" if truth is None else \
             ("correct" if r["answer"] == truth else "wrong")

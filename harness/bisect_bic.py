@@ -111,13 +111,20 @@ def bisect(git_dir: str, buggy: str, fixed: str, test: str, test_dir: str, log=N
         steps = sorted({before - 2 ** j for j in range(32) if before - 2 ** j >= 0}, reverse=True)
         if steps and steps[-1] != 0:
             steps.append(0)
+        found = None
         for k in range(0, len(steps), workers):
             batch = steps[k:k + workers]
             states = dict(zip(batch, pool.map(lambda i: state(chain[i]), batch)))
-            for i in batch:  # nearest first
-                if states[i] in ("PASS", "FAIL"):
-                    return i
-        return None
+            hit = [i for i in batch if states[i] in ("PASS", "FAIL")]
+            if hit:
+                found = max(hit)
+                break
+        # A commit already tested during the search may be nearer than the exponential steps:
+        # never jump over a known result (a PASS there means the bug arrived after it).
+        index = {c: i for i, c in enumerate(chain)}
+        known = [index[c] for c, s in runs.items() if c in index and s in ("PASS", "FAIL")
+                 and index[c] < before and (found is None or index[c] > found)]
+        return max(known) if known else found
 
     with ThreadPoolExecutor(workers) as pool:
         lo, hi = search(-1, len(chain) - 1)
@@ -134,6 +141,13 @@ def bisect(git_dir: str, buggy: str, fixed: str, test: str, test_dir: str, log=N
                 continue
             island = (j, lo)  # passes at j, cannot compile up to lo: the bug arrived in between
             break
+        # One confirmation round: a few untested commits spread between the answer and the
+        # reported revision. A pass among them reveals a break-fix-break history (see below).
+        if 0 <= lo and hi - lo == 1:
+            tested = {i for i, c in enumerate(chain) if c in runs}
+            free = [i for i in range(hi + 1, len(chain) - 1) if i not in tested]
+            probes = sorted({free[(j + 1) * len(free) // (workers + 1)] for j in range(workers)}) if free else []
+            list(pool.map(lambda i: state(chain[i]), probes))
     bic = chain[hi]
     between = [i for i in skipped if lo < i < hi]
     if hi - lo > 1 or between:
@@ -141,6 +155,14 @@ def bisect(git_dir: str, buggy: str, fixed: str, test: str, test_dir: str, log=N
                       reason=f"{hi - lo - 1} unbuildable commits between last good and first bad")
     if lo < 0:
         return result(answer=bic, confidence="abstain", reason="test fails at the first commit")
+    # One transition is assumed (passes, then fails). A pass seen after the answer means the
+    # behaviour broke, was fixed and broke again: the answer may be an older break.
+    index = {c: i for i, c in enumerate(chain)}
+    later_pass = sorted(index[c] for c, s in runs.items() if s == "PASS" and c in index and index[c] > hi)
+    if later_pass:
+        return result(answer=bic, confidence="low", previous_commit=chain[lo], previous_state=runs[chain[lo]],
+                      reason=f"the test passes again later, at {chain[later_pass[0]][:12]}: the behaviour "
+                             "changed more than once, so this may be an older break than the reported one")
     before = runs[chain[lo]]
     if before == "PASS":
         return result(answer=bic, confidence="high", previous_commit=chain[lo], previous_state=before)
@@ -151,7 +173,7 @@ def bisect(git_dir: str, buggy: str, fixed: str, test: str, test_dir: str, log=N
                              f"after it, up to {chain[k][:12]}; the bug arrived somewhere in that window")
     conf, reason = born_or_moved(git_dir, chain[lo], bic, class_under_test(test), logs.get(chain[lo], ""))
     return result(answer=bic, confidence=conf, previous_commit=chain[lo], previous_state=before,
-                  **({"reason": reason} if reason else {}))
+                  previous_log=logs.get(chain[lo], "")[-3000:], **({"reason": reason} if reason else {}))
 
 
 def born_or_moved(git_dir: str, prev: str, bic: str, target: str | None, prev_log: str = "") -> tuple[str, str]:
@@ -166,9 +188,10 @@ def born_or_moved(git_dir: str, prev: str, bic: str, target: str | None, prev_lo
       EscapeUtils into StringEscapeUtils).
     Rule v1 called every "class already existed" case low; on held-out run 1 those four answers
     were all correct (new methods added to an existing class), so v1 was too cautious.
-    Rule v3 adds two checks, from the run-2 miss LANG-D4J-47 and Closure dev case CLOSURE-D4J-10:
-    - the compile error at the commit before names a symbol outside the class under test (another
-      class, a package): the test's scaffolding API is newer, not the code under test -> low;
+    Rule v3 adds two checks, from the run-2 miss LANG-D4J-47 and the Closure dev cases:
+    - medium needs every symbol javac could not find at the commit before to be the class under
+      test or its own members; anything else (another class, a package, a helper of the test or
+      its superclass) means the scaffolding is newer than the code under test -> low;
     - the commit renames a public method of the class under test (deletes one with the same
       parameter list under another name) -> low.
     """
@@ -177,10 +200,14 @@ def born_or_moved(git_dir: str, prev: str, bic: str, target: str | None, prev_lo
     if not class_exists(git_dir, prev, target) and history_elsewhere(git_dir, prev, target):
         return "low", (f"{target} is new at this path but a file of that name already existed "
                        "elsewhere: the code was moved, so the bug may be older")
-    foreign = foreign_symbols(prev_log, target)
+    # "Born here" needs positive evidence: everything the test could not find at the commit
+    # before must be the class under test or its own members (a new class, a new method).
+    own, foreign = missing_symbols(prev_log, target)
     if foreign:
         return "low", (f"the test needs {', '.join(sorted(foreign)[:3])}, which is newer than the code under "
                        "test, so the bug may be older than this commit")
+    if not own:
+        return "low", "cannot tell from the compiler output what the test is missing at the commit before"
     renamed = renamed_methods(git_dir, bic, target)
     if renamed:
         return "low", (f"this commit renames {renamed[0]} in {target.rsplit('.', 1)[-1]}: the code may be "
@@ -214,20 +241,25 @@ def class_exists(git_dir: str, commit: str, cls: str) -> bool:
     return False
 
 
-def foreign_symbols(log: str, target: str) -> set[str]:
-    """Names in javac's errors that are not the class under test (or members of it)."""
+def missing_symbols(log: str, target: str) -> tuple[set[str], set[str]]:
+    """Split what javac could not find into (own, foreign): own = the class under test itself or
+    one of its members; foreign = anything else (another class, a package, a helper of the test
+    class or its superclass)."""
     simple = target.rsplit(".", 1)[-1]
-    out = set()
+    own, foreign = set(), set()
     for m in re.finditer(r"symbol:\s+(class|variable)\s+(\w+)", log):
-        if m.group(2)[:1].isupper() and m.group(2) != simple:
-            out.add(m.group(2))
+        if m.group(2) == simple:
+            own.add(simple)
+        elif m.group(2)[:1].isupper():
+            foreign.add(m.group(2))
+    for m in re.finditer(r"symbol:\s+(method|constructor)\s+(\w+)[^\n]*\n\s*location:\s+"
+                         r"(?:class|interface|variable \w+ of type)\s+([\w.<>]+)", log):
+        (own if m.group(3).split("<")[0].rsplit(".", 1)[-1] == simple else foreign).add(m.group(2))
+    for m in re.finditer(r"(?:method|constructor) (\w+) in (?:class|interface) ([\w.<>]+) cannot be applied", log):
+        (own if m.group(2).split("<")[0].rsplit(".", 1)[-1] == simple else foreign).add(m.group(1))
     for m in re.finditer(r"package ([\w.]+) does not exist", log):
-        out.add(m.group(1))
-    for m in re.finditer(r"location:\s+(?:class|interface)\s+([\w.]+)", log):
-        name = m.group(1).rsplit(".", 1)[-1]
-        if name != simple and not name.endswith(("BugOriginTest", "Test")):
-            out.add(name)
-    return out
+        foreign.add(m.group(1))
+    return own, foreign
 
 
 def renamed_methods(git_dir: str, commit: str, target: str) -> list[str]:

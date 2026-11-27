@@ -36,9 +36,10 @@ modules:
              real fix may produce a different but valid one.
            - Write non-ASCII characters as Java \u escapes (one escape per UTF-16 unit) and
              double-check every string literal against the report before sending it.
-           - Text that looks like a URL or a path is redacted on its way to the action. Build any
-             string containing "/" right after "<", a backslash or ":" by concatenation, for
-             example "<" + "\\" + "/script>" instead of one literal, and never put URLs in comments.
+           - Text that looks like a URL or a path is redacted on its way to the action (even "*/"
+             can become "<redacted URL>"). So inside Java string literals write EVERY slash as the
+             escape \u002F (for example "*\u002F" to close a JavaScript comment, "<\u002Fscript>"),
+             and never put URLs or slashes in Java comments.
            - Follow the "Test conventions for this codebase" that get-bug-report returns
              (package, class name, Java version, how to drive the code under test).
            - Use only the public API that the report mentions; assert the behaviour the reporter
@@ -46,6 +47,8 @@ modules:
            - No network, no files, no sleeps, no randomness.
            - If the report already contains a test or a code snippet that shows the bug, base
              your test on it.
+           - Never assert that the bug IS present: the test must fail because the wrong behaviour
+             happens, with a message that describes that wrong behaviour.
         4. Call the action `check-test` with testClass (fully qualified), testMethod and testSource
            (the complete Java file). It runs your test once on the revision the bug was reported
            against and tells you PASS, FAIL or NOCOMPILE with the output.
@@ -53,7 +56,8 @@ modules:
            - PASS: your test does not reproduce the bug; rewrite it closer to the report (its exact
              input, its exact method) and check again.
            - FAIL: read the failure. If it is the wrong behaviour the report describes, go to step 5.
-             If the test fails for another reason (its own mistake), fix it and check again.
+             If the test fails for another reason (its own mistake, for example a parse error in
+             the input because a slash was redacted), fix it and check again.
            You have at most 3 checks. If none fails for the reported reason, ABSTAIN and say why.
         5. Call the action `find-bug-origin` with exactly the test source that failed in step 4.
 

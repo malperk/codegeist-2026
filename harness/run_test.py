@@ -74,6 +74,9 @@ def is_closure(git_dir: str) -> bool:
 CLOSURE_SCRIPT = r"""
 set -e
 cd {wdir}/src
+# JUnit 4.12 (it also carries the JUnit 3 API) goes first: commits before 2011 bundle JUnit 3,
+# which lacks the runner SingleTest uses.
+JUNIT=$(ls {deps}/junit-*.jar {deps}/hamcrest-*.jar | tr '\n' ':')
 CP=$(ls lib/*.jar 2>/dev/null | tr '\n' ':')
 : > ../srcs.txt
 for d in src gen lib/rhino/src lib/rhino/toolsrc; do [ -d $d ] && find $d -name '*.java' >> ../srcs.txt || true; done
@@ -99,10 +102,10 @@ mkdir -p ../out/res/rhino_ast/java/com/google/javascript/rhino
   cp src/com/google/javascript/rhino/Messages.properties ../out/res/rhino_ast/java/com/google/javascript/rhino/
 [ -d externs ] && (cd externs && jar cfM ../../out/res/externs.zip *.js) || true
 RES="../out/res:src:lib/rhino/src"
-javac -nowarn -encoding UTF-8 -source 1.6 -target 1.6 -cp "$MAIN:$CP" -sourcepath test:src -d ../out/test {rel} 2> ../test.err || \
+javac -nowarn -encoding UTF-8 -source 1.6 -target 1.6 -cp "$JUNIT$MAIN:$CP" -sourcepath test:src -d ../out/test {rel} 2> ../test.err || \
   {{ echo 'RESULT NOCOMPILE test compile'; tail -30 ../test.err; exit 2; }}
-javac -nowarn -cp "$CP" -d ../out/h ../SingleTest.java
-timeout {timeout} java -cp "../out/test:$MAIN:$RES:test:$CP:../out/h" SingleTest '{test}'
+javac -nowarn -cp "$JUNIT" -d ../out/h ../SingleTest.java
+timeout {timeout} java -cp "$JUNIT../out/test:$MAIN:$RES:test:$CP:../out/h" SingleTest '{test}'
 """
 
 
@@ -137,10 +140,11 @@ def run_closure(git_dir: str, commit: str, test: str, overlay_from: str | None, 
             return {"result": "ERROR", "reason": f"test file {rel} missing at {commit[:10]}"}
         shutil.copy(HERE / "SingleTest.java", work / "SingleTest.java")
         local = os.environ.get("RUNNER_MODE") == "local"
-        wdir = str(work) if local else "/w"
-        script = CLOSURE_SCRIPT.format(wdir=wdir, rel=rel, test=test, timeout=timeout)
+        wdir, deps = (str(work), str(LIB)) if local else ("/w", "/deps")
+        script = CLOSURE_SCRIPT.format(wdir=wdir, deps=deps, rel=rel, test=test, timeout=timeout)
         cmd = (["bash", "-c", script] if local else
-               ["docker", "run", "--rm", "--network", "none", "-v", f"{work}:/w", IMAGE, "bash", "-c", script])
+               ["docker", "run", "--rm", "--network", "none", "-v", f"{work}:/w", "-v", f"{LIB}:/deps:ro",
+                IMAGE, "bash", "-c", script])
         proc = subprocess.run(cmd, capture_output=True, text=True)
         out = proc.stdout + proc.stderr
         line = next((l for l in out.splitlines() if l.startswith("RESULT ")), "RESULT ERROR no result")

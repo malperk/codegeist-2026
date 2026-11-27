@@ -19,7 +19,12 @@ def simulate(seed: int) -> tuple[str, dict, int]:
     n = rnd.randint(20, 3000)
     bic = rnd.randint(1, n - 1)
     states = ["PASS"] * bic + ["FAIL"] * (n - bic)
-    shape = rnd.choice(["plain", "born", "island_after", "island_around", "island_before"])
+    shape = rnd.choice(["plain", "born", "island_after", "island_around", "island_before", "rebroken"])
+    if shape == "rebroken" and bic > 4:
+        # FAIL in an old era, fixed (PASS window), broken again at bic: the reported break is bic.
+        a = rnd.randint(1, bic - 3); b = rnd.randint(a + 1, bic - 1)
+        for i in range(a, b):
+            states[i] = "FAIL"
     if shape == "born":
         for i in range(bic):
             states[i] = "NOCOMPILE"
@@ -42,7 +47,7 @@ def simulate(seed: int) -> tuple[str, dict, int]:
 
 
 def main(count: int) -> None:
-    worst = 0
+    worst = undetectable = 0
     for seed in range(count):
         shape, hist, bic = simulate(seed)
         chain = list(hist)
@@ -52,11 +57,16 @@ def main(count: int) -> None:
         r = bisect_bic.bisect("", chain[-1], "", "x.FooTest::testX", "", workers=4)
         confident = r["confidence"] in ("high", "medium")
         if confident and r["answer"] != chain[bic]:
-            # Undetectable only if the true BIC itself is untestable (ERROR or NOCOMPILE).
-            if hist[chain[bic]] == "FAIL" and not (shape == "born"):
+            ev = {c for c in r["evidence"]}
+            seen_window = any(hist[c] == "PASS" and chain.index(c) > chain.index(r["answer"]) for c in chain
+                              if c[:12] in ev)
+            if shape == "rebroken" and not seen_window:
+                undetectable += 1  # the PASS window was never probed: no bisection can see it
+            elif hist[chain[bic]] == "FAIL" and shape != "born":
                 print("CONFIDENT WRONG", seed, shape, r["confidence"], r["answer"], chain[bic], r.get("reason"))
                 worst += 1
-    print(f"{count} histories, confident wrong: {worst}")
+    print(f"{count} histories, confident wrong: {worst}; "
+          f"undetectable re-breaks (fix window never probed): {undetectable}")
     sys.exit(1 if worst else 0)
 
 
