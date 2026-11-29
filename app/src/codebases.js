@@ -35,14 +35,18 @@ export const CODEBASES = {
         + 'mentions. A crash shows up as an exception from compile(): let the test fail on it.',
       'Test class: CompilerBugOriginTest in package com.google.javascript.jscomp, unless the report '
         + 'or a comment names a specific compiler pass or class; then XBugOriginTest for that class X.',
-      'Assert on what the report says is wrong: that the bad output does not appear, that code the '
-        + 'report says must survive is still in the output, or that no error/crash happens.',
-      'compiler.toSource() prints compact code with no spaces or newlines (for example '
-        + 'var a=(0.5<Math.random()?1:2)+7; where a report may show "? 1 : 2"). Always compare with '
-        + 'all whitespace removed on both sides: String out = compiler.toSource().replaceAll("\\\\s", ""); '
-        + 'and write every fragment you look for without spaces. Use short distinctive fragments '
-        + 'with contains / does-not-contain; compare whole outputs only if the report gives the '
-        + 'exact expected output.',
+      'Assert on what the report says is wrong: that the bad output does not appear, or that no '
+        + 'error/crash happens. Check that some code is still present only when the report\'s symptom '
+        + 'is exactly that this code is wrongly removed.',
+      'compiler.toSource() prints compact code (for example var a=(0.5<Math.random()?1:2)+7; where a '
+        + 'report may show "? 1 : 2"). Remove spaces and newlines before comparing: String out = '
+        + 'compiler.toSource().replace(" ", "").replace("[[BACKSLASH]]n", ""); and write every fragment '
+        + 'you look for without spaces.',
+      'Check only the symptom: assert that the wrong output fragment from the report does NOT appear '
+        + '(assertFalse(out.contains(...))), or that an error, warning or crash does not happen. Do not '
+        + 'require other code to be present or in a given shape: older revisions print code differently, '
+        + 'and a test that fails because an expected fragment is missing fails for the wrong reason and '
+        + 'points the search at the wrong commit.',
       'Extend junit.framework.TestCase; one public method whose name starts with test.',
       'Java 6 syntax only (no lambdas, no diamond operator, no try-with-resources).',
     ],

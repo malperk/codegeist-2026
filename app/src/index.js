@@ -9,6 +9,15 @@ const POLL_MS = 15000;
 const MAX_WAIT_MS = 13 * 60 * 1000; // consumer timeout is 15 minutes
 const MAX_CHECKS = 3; // test attempts per issue, enforced here rather than in the prompt
 
+/**
+ * Rovo redacts text that looks like a URL or a path on its way into an action ("\\s" arrives as
+ * "https://s", "*\/" as "*<redacted URL>"). The agent therefore writes [[SLASH]] and [[BACKSLASH]]
+ * instead of those two characters, and they are restored here, before anything else sees the test.
+ */
+function restore(source) {
+  return (source || '').replace(/\[\[SLASH\]\]/g, '/').replace(/\[\[BACKSLASH\]\]/g, '\\');
+}
+
 /** Short, stable fingerprint of a test source, to tie a bisection to a checked test. */
 function fingerprint(source) {
   const text = source.replace(/\s+/g, ''); // the agent may re-indent the test between calls
@@ -103,7 +112,8 @@ export async function checkTest(payload) {
   if (!issueKey) return 'No issue key: open the agent from a Jira issue or pass issueKey.';
   const bad = validTest(payload);
   if (bad) return bad;
-  const { testClass, testMethod, testSource } = payload;
+  const { testClass, testMethod } = payload;
+  const testSource = restore(payload.testSource);
   const revision = await revisionOf(issueKey);
   if (!revision) return `No revision on ${issueKey}: add a line "Revision: <commit sha>" to the description.`;
   const checks = (await kvs.get(`checks:${issueKey}`)) || [];
@@ -142,10 +152,11 @@ export async function checkTest(payload) {
 /** Rovo action: validate the request, queue the job, return at once (actions have 55 s). */
 export async function startBisect(payload) {
   const issueKey = payload.issueKey || payload.context?.jira?.issueKey;
-  const { testClass, testMethod, testSource } = payload;
+  const { testClass, testMethod } = payload;
   if (!issueKey) return 'No issue key: open the agent from a Jira issue or pass issueKey.';
   const bad = validTest(payload);
   if (bad) return bad;
+  const testSource = restore(payload.testSource);
   // Only a test that was checked and failed on the reported revision may be bisected
   // (or one whose check could not run at all: the bisection validates it again anyway).
   const checks = (await kvs.get(`checks:${issueKey}`)) || [];

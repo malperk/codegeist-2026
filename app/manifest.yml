@@ -36,10 +36,11 @@ modules:
              real fix may produce a different but valid one.
            - Write non-ASCII characters as Java \u escapes (one escape per UTF-16 unit) and
              double-check every string literal against the report before sending it.
-           - Text that looks like a URL or a path is redacted on its way to the action (even "*/"
-             can become "<redacted URL>"). So inside Java string literals write EVERY slash as the
-             escape \u002F (for example "*\u002F" to close a JavaScript comment, "<\u002Fscript>"),
-             and never put URLs or slashes in Java comments.
+           - NEVER type the characters "/" or "\" anywhere in testSource (code, strings or
+             comments): text with them is redacted on its way to the action ("\\s" arrives as
+             "https://s"). Write [[SLASH]] for "/" and [[BACKSLASH]] for "\"; the action restores
+             them before compiling. Examples: "*[[SLASH]]" closes a JavaScript comment,
+             "[[BACKSLASH]]n" is a newline escape, [[SLASH]][[SLASH]] starts a Java comment.
            - Follow the "Test conventions for this codebase" that get-bug-report returns
              (package, class name, Java version, how to drive the code under test).
            - Use only the public API that the report mentions; assert the behaviour the reporter
