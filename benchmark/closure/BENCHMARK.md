@@ -59,3 +59,17 @@ On 40 evenly spaced commits up to the end of 2013, every commit built except the
 - **Freezing:** a git tag freezes the version before the held-out run.
 - **Held-out run:** one zero-touch run on the 24 held-out cases and the 9 controls. All results
   are published, misses included.
+
+## Amendment 2026-11-29 (before the held-out run, after the dev rounds)
+Recorded before any held-out case or Closure control was run. What changed during the dev rounds
+is listed in `results/dev-runs/LOG.md`. Two rules are added to the protocol:
+
+- **Silent platform failures:** sometimes Rovo fails before the agent starts. The Automation audit
+  log then reads "Something went wrong while running the agent", and there is no reply, check or
+  job. The runner detects this after 6 minutes and creates the case once more.
+  - A second silent failure is scored as an abstention and reported as a platform error.
+  - Retries are recorded in the result line (`retried_after_platform_error`).
+- **Known limitation, stated before the run:** the search can step over a very short window
+  between breaks. An example is a behaviour that is fixed for 1-3 commits and then breaks again
+  (dev case CLOSURE-D4J-92). The search can then report the older break with confidence. Such
+  answers are scored as wrong, like any other.
