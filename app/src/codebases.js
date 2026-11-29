@@ -36,9 +36,13 @@ export const CODEBASES = {
       'Test class: CompilerBugOriginTest in package com.google.javascript.jscomp, unless the report '
         + 'or a comment names a specific compiler pass or class; then XBugOriginTest for that class X.',
       'Assert on what the report says is wrong: that the bad output does not appear, that code the '
-        + 'report says must survive is still in the output, or that no error/crash happens. Compare '
-        + 'whole outputs only if the report gives the exact expected output; whitespace differs, so '
-        + 'prefer contains / does-not-contain checks on short distinctive fragments.',
+        + 'report says must survive is still in the output, or that no error/crash happens.',
+      'compiler.toSource() prints compact code with no spaces or newlines (for example '
+        + 'var a=(0.5<Math.random()?1:2)+7; where a report may show "? 1 : 2"). Always compare with '
+        + 'all whitespace removed on both sides: String out = compiler.toSource().replaceAll("\\\\s", ""); '
+        + 'and write every fragment you look for without spaces. Use short distinctive fragments '
+        + 'with contains / does-not-contain; compare whole outputs only if the report gives the '
+        + 'exact expected output.',
       'Extend junit.framework.TestCase; one public method whose name starts with test.',
       'Java 6 syntax only (no lambdas, no diamond operator, no try-with-resources).',
     ],

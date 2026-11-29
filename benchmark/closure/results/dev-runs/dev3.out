@@ -1,0 +1,61 @@
+CLOSURE-D4J-10 CLANG-114 none abstain  {'kind': 'case', 'confident': False, 'exact_match': False, 'confident_wrong': False}
+CLOSURE-D4J-17 CLANG-115 none abstain  {'kind': 'case', 'confident': False, 'exact_match': False, 'confident_wrong': False}
+CLOSURE-D4J-30 CLANG-116 none abstain  {'kind': 'case', 'confident': False, 'exact_match': False, 'confident_wrong': False}
+Traceback (most recent call last):
+  File "/Users/alperkaratas/.pyenv/versions/3.12.12/lib/python3.12/urllib/request.py", line 1344, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+  File "/Users/alperkaratas/.pyenv/versions/3.12.12/lib/python3.12/http/client.py", line 1338, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+  File "/Users/alperkaratas/.pyenv/versions/3.12.12/lib/python3.12/http/client.py", line 1384, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+  File "/Users/alperkaratas/.pyenv/versions/3.12.12/lib/python3.12/http/client.py", line 1333, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+  File "/Users/alperkaratas/.pyenv/versions/3.12.12/lib/python3.12/http/client.py", line 1093, in _send_output
+    self.send(msg)
+  File "/Users/alperkaratas/.pyenv/versions/3.12.12/lib/python3.12/http/client.py", line 1037, in send
+    self.connect()
+  File "/Users/alperkaratas/.pyenv/versions/3.12.12/lib/python3.12/http/client.py", line 1472, in connect
+    super().connect()
+  File "/Users/alperkaratas/.pyenv/versions/3.12.12/lib/python3.12/http/client.py", line 1003, in connect
+    self.sock = self._create_connection(
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alperkaratas/.pyenv/versions/3.12.12/lib/python3.12/socket.py", line 841, in create_connection
+    for res in getaddrinfo(host, port, 0, SOCK_STREAM):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alperkaratas/.pyenv/versions/3.12.12/lib/python3.12/socket.py", line 978, in getaddrinfo
+    for res in _socket.getaddrinfo(host, port, family, type, proto, flags):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+socket.gaierror: [Errno 8] nodename nor servname provided, or not known
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/alperkaratas/Codes/Alper/HACKATHON/CODEGEIST 2026/benchmark/run_batch.py", line 86, in <module>
+    main(sys.argv[1], sys.argv[2:])
+  File "/Users/alperkaratas/Codes/Alper/HACKATHON/CODEGEIST 2026/benchmark/run_batch.py", line 68, in main
+    key, rec, silent = attempt(case_id)
+                       ^^^^^^^^^^^^^^^^
+  File "/Users/alperkaratas/Codes/Alper/HACKATHON/CODEGEIST 2026/benchmark/run_batch.py", line 47, in attempt
+    rec = call({"op": "result", "issueKey": key})
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alperkaratas/Codes/Alper/HACKATHON/CODEGEIST 2026/benchmark/driver.py", line 42, in call
+    return json.load(urllib.request.urlopen(req, timeout=60))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alperkaratas/.pyenv/versions/3.12.12/lib/python3.12/urllib/request.py", line 215, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alperkaratas/.pyenv/versions/3.12.12/lib/python3.12/urllib/request.py", line 515, in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alperkaratas/.pyenv/versions/3.12.12/lib/python3.12/urllib/request.py", line 532, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alperkaratas/.pyenv/versions/3.12.12/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/Users/alperkaratas/.pyenv/versions/3.12.12/lib/python3.12/urllib/request.py", line 1392, in https_open
+    return self.do_open(http.client.HTTPSConnection, req,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alperkaratas/.pyenv/versions/3.12.12/lib/python3.12/urllib/request.py", line 1347, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>

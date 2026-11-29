@@ -14,7 +14,24 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from driver import ROOT, call, lookup
+from driver import ROOT, lookup
+from driver import call as _call
+
+
+def retrying(fn, *args, tries: int = 10, wait: int = 30):
+    """Ride out short network outages (a DNS failure stopped Closure dev round 3)."""
+    for k in range(tries):
+        try:
+            return fn(*args)
+        except (OSError, subprocess.CalledProcessError) as e:  # URLError is an OSError
+            if k == tries - 1:
+                raise
+            print(f"network problem ({e}); retrying in {wait}s", file=sys.stderr, flush=True)
+            time.sleep(wait)
+
+
+def call(body: dict) -> dict:
+    return retrying(_call, body)
 
 WAIT_S = 20 * 60
 # Rovo sometimes fails before the agent starts ("Something went wrong while running the agent",
@@ -36,8 +53,8 @@ def score(row: dict, rec: dict) -> dict:
 
 def attempt(case_id: str) -> tuple[str, dict, bool]:
     """Create the mirror issue and wait for the outcome; returns (key, record, silent)."""
-    created = subprocess.run([sys.executable, str(ROOT / "benchmark/driver.py"), "create", case_id],
-                             capture_output=True, text=True, check=True)
+    created = retrying(lambda: subprocess.run([sys.executable, str(ROOT / "benchmark/driver.py"), "create", case_id],
+                                              capture_output=True, text=True, check=True))
     key = json.loads(created.stdout)["issueKey"]
     t0 = time.time()
     deadline = t0 + WAIT_S
