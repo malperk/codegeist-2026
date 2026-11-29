@@ -1,0 +1,33 @@
+CLOSURE-D4J-2 CLANG-156 none abstain  {'kind': 'case', 'confident': False, 'exact_match': False, 'confident_wrong': False}
+CLOSURE-D4J-8 CLANG-157 none abstain  {'kind': 'case', 'confident': False, 'exact_match': False, 'confident_wrong': False}
+CLOSURE-D4J-21 CLANG-158 done abstain  {'kind': 'case', 'confident': False, 'exact_match': False, 'confident_wrong': False}
+CLOSURE-D4J-27 CLANG-159 done medium 2f28243f97f4 {'kind': 'case', 'confident': True, 'exact_match': True, 'confident_wrong': False}
+CLOSURE-D4J-31 CLANG-160 none abstain  {'kind': 'case', 'confident': False, 'exact_match': False, 'confident_wrong': False}
+CLOSURE-D4J-33 CLANG-161 done high 22784dc96c39 {'kind': 'case', 'confident': True, 'exact_match': False, 'confident_wrong': True}
+CLOSURE-D4J-48 CLANG-162 done abstain  {'kind': 'case', 'confident': False, 'exact_match': False, 'confident_wrong': False}
+CLOSURE-D4J-60 CLANG-163 done abstain  {'kind': 'case', 'confident': False, 'exact_match': False, 'confident_wrong': False}
+CLOSURE-D4J-62 CLANG-164 done abstain  {'kind': 'case', 'confident': False, 'exact_match': False, 'confident_wrong': False}
+CLOSURE-D4J-65 CLANG-165 none abstain  {'kind': 'case', 'confident': False, 'exact_match': False, 'confident_wrong': False}
+CLOSURE-D4J-68 CLANG-166 done abstain 6b49cfd9022f {'kind': 'case', 'confident': False, 'exact_match': False, 'confident_wrong': False}
+CLOSURE-D4J-73 CLANG-167 none abstain  {'kind': 'case', 'confident': False, 'exact_match': False, 'confident_wrong': False}
+CLOSURE-D4J-74 CLANG-168 done high e7ce7f710e1b {'kind': 'case', 'confident': True, 'exact_match': False, 'confident_wrong': True}
+CLOSURE-D4J-76 CLANG-169 none abstain  {'kind': 'case', 'confident': False, 'exact_match': False, 'confident_wrong': False}
+CLOSURE-D4J-80 CLANG-170 done high a095236ba703 {'kind': 'case', 'confident': True, 'exact_match': False, 'confident_wrong': True}
+CLOSURE-D4J-82 CLANG-171 none abstain  {'kind': 'case', 'confident': False, 'exact_match': False, 'confident_wrong': False}
+CLOSURE-D4J-85 CLANG-172 done high 2581851be3b2 {'kind': 'case', 'confident': True, 'exact_match': True, 'confident_wrong': False}
+CLOSURE-D4J-91 CLANG-173 done abstain  {'kind': 'case', 'confident': False, 'exact_match': False, 'confident_wrong': False}
+CLOSURE-D4J-99 CLANG-174 none abstain  {'kind': 'case', 'confident': False, 'exact_match': False, 'confident_wrong': False}
+CLOSURE-D4J-113 CLANG-175 done abstain  {'kind': 'case', 'confident': False, 'exact_match': False, 'confident_wrong': False}
+CLOSURE-D4J-120 CLANG-176 done high 78995bf9e885 {'kind': 'case', 'confident': True, 'exact_match': False, 'confident_wrong': True}
+CLOSURE-D4J-121 CLANG-177 none abstain  {'kind': 'case', 'confident': False, 'exact_match': False, 'confident_wrong': False}
+CLOSURE-D4J-128 CLANG-178 done high 5909c3db59b1 {'kind': 'case', 'confident': True, 'exact_match': True, 'confident_wrong': False}
+CLOSURE-D4J-131 CLANG-179 done abstain 6b49cfd9022f {'kind': 'case', 'confident': False, 'exact_match': False, 'confident_wrong': False}
+CCTRL-NAB-750 CLANG-180 none abstain  {'kind': 'not_a_bug', 'confident': False, 'false_confidence': False}
+CCTRL-NAB-565 CLANG-181 none abstain  {'kind': 'not_a_bug', 'confident': False, 'false_confidence': False}
+CCTRL-NAB-912 CLANG-182 done abstain 6b49cfd9022f {'kind': 'not_a_bug', 'confident': False, 'false_confidence': False}
+CCTRL-NAB-604 CLANG-183 none abstain  {'kind': 'not_a_bug', 'confident': False, 'false_confidence': False}
+CCTRL-NAB-1180 CLANG-184 done high 807aaf2569e9 {'kind': 'not_a_bug', 'confident': True, 'false_confidence': True}
+CCTRL-NAB-110 CLANG-185 none abstain  {'kind': 'not_a_bug', 'confident': False, 'false_confidence': False}
+CCTRL-WRONGFIX-CLOSURE-D4J-74 CLANG-186 done high e7ce7f710e1b {'kind': 'planted_wrong_fix', 'confident': True, 'false_confidence': True}
+CCTRL-WRONGFIX-CLOSURE-D4J-91 CLANG-187 done abstain  {'kind': 'planted_wrong_fix', 'confident': False, 'false_confidence': False}
+CCTRL-WRONGFIX-CLOSURE-D4J-73 CLANG-188 done abstain  {'kind': 'planted_wrong_fix', 'confident': False, 'false_confidence': False}
