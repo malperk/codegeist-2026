@@ -15,7 +15,11 @@ const MAX_CHECKS = 3; // test attempts per issue, enforced here rather than in t
  * instead of those two characters, and they are restored here, before anything else sees the test.
  */
 function restore(source) {
-  return (source || '').replace(/\[\[SLASH\]\]/g, '/').replace(/\[\[BACKSLASH\]\]/g, '\\');
+  // Agents sometimes invent more tokens than the two they are told to use ([[AT]], [[<]]): accept
+  // the obvious ones rather than fail to compile.
+  return (source || '').replace(/\[\[SLASH\]\]/g, '/').replace(/\[\[BACKSLASH\]\]/g, '\\')
+    .replace(/\[\[AT\]\]/g, '@').replace(/\[\[LT\]\]/g, '<').replace(/\[\[GT\]\]/g, '>')
+    .replace(/\[\[([^\[\]A-Za-z0-9\s])\]\]/g, '$1');
 }
 
 /** Short, stable fingerprint of a test source, to tie a bisection to a checked test. */

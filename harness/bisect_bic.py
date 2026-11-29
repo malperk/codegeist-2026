@@ -126,8 +126,30 @@ def bisect(git_dir: str, buggy: str, fixed: str, test: str, test_dir: str, log=N
                  and index[c] < before and (found is None or index[c] > found)]
         return max(known) if known else found
 
+    def gallop(hi: int) -> tuple[int, int]:
+        """Walk back from the reported revision in exponential steps (1, 2, 4, ... commits) to the
+        nearest commit where the bug is absent. Bisecting from there finds the MOST RECENT break,
+        which is the one reported; a search from the middle of history can land on an older break
+        that was later fixed (Closure dev case CLOSURE-D4J-92: broken in February 2010, fixed,
+        broken again in October 2010)."""
+        steps = sorted({hi - 2 ** j for j in range(32) if hi - 2 ** j >= 0}, reverse=True)
+        if steps and steps[-1] != 0:
+            steps.append(0)
+        bad = hi
+        for k in range(0, len(steps), workers):
+            batch = steps[k:k + workers]
+            states = dict(zip(batch, pool.map(lambda i: state(chain[i]), batch)))
+            for i in batch:  # nearest first
+                if states[i] in GOOD:
+                    return i, bad
+                if states[i] == "FAIL":
+                    bad = i
+            if any(states[i] in GOOD for i in batch):
+                break
+        return -1, bad
+
     with ThreadPoolExecutor(workers) as pool:
-        lo, hi = search(-1, len(chain) - 1)
+        lo, hi = search(*gallop(len(chain) - 1))
         # "Does not compile" counts as "bug absent" only at the start of the code's life. A test
         # can also stop compiling in the middle of history (its helpers or the API it uses
         # changed), and that island must not be mistaken for a clean past (Closure dev cases).

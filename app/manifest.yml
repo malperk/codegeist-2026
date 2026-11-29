@@ -41,6 +41,8 @@ modules:
              "https://s"). Write [[SLASH]] for "/" and [[BACKSLASH]] for "\"; the action restores
              them before compiling. Examples: "*[[SLASH]]" closes a JavaScript comment,
              "[[BACKSLASH]]n" is a newline escape, [[SLASH]][[SLASH]] starts a Java comment.
+             These are the ONLY two tokens: type every other character (@, <, >, {, }, quotes)
+             normally.
            - Follow the "Test conventions for this codebase" that get-bug-report returns
              (package, class name, Java version, how to drive the code under test).
            - Use only the public API that the report mentions; assert the behaviour the reporter
