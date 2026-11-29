@@ -1,0 +1,12 @@
+CLOSURE-D4J-10 CLANG-142 done high 1a7fbd18b47c {'kind': 'case', 'confident': True, 'exact_match': True, 'confident_wrong': False}
+CLOSURE-D4J-17 CLANG-143 none abstain  {'kind': 'case', 'confident': False, 'exact_match': False, 'confident_wrong': False}
+CLOSURE-D4J-30 CLANG-144 none abstain  {'kind': 'case', 'confident': False, 'exact_match': False, 'confident_wrong': False}
+CLOSURE-D4J-52 CLANG-145 none abstain  {'kind': 'case', 'confident': False, 'exact_match': False, 'confident_wrong': False}
+CLOSURE-D4J-59 CLANG-146 done low c00a33b88d00 {'kind': 'case', 'confident': False, 'exact_match': False, 'confident_wrong': False}
+CLOSURE-D4J-61 CLANG-147 none abstain  {'kind': 'case', 'confident': False, 'exact_match': False, 'confident_wrong': False}
+CLOSURE-D4J-64 CLANG-148 done low 524c758183be {'kind': 'case', 'confident': False, 'exact_match': False, 'confident_wrong': False}
+CLOSURE-D4J-66 CLANG-149 none abstain  {'kind': 'case', 'confident': False, 'exact_match': False, 'confident_wrong': False}
+CLOSURE-D4J-92 CLANG-150 done high 45f2bdf91ad3 {'kind': 'case', 'confident': True, 'exact_match': False, 'confident_wrong': True}
+CLOSURE-D4J-104 CLANG-151 done abstain  {'kind': 'case', 'confident': False, 'exact_match': False, 'confident_wrong': False}
+CLOSURE-D4J-115 CLANG-152 none abstain  {'kind': 'case', 'confident': False, 'exact_match': False, 'confident_wrong': False}
+CLOSURE-D4J-133 CLANG-153 none abstain  {'kind': 'case', 'confident': False, 'exact_match': False, 'confident_wrong': False}

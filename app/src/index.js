@@ -14,11 +14,17 @@ const MAX_CHECKS = 3; // test attempts per issue, enforced here rather than in t
  * "https://s", "*\/" as "*<redacted URL>"). The agent therefore writes [[SLASH]] and [[BACKSLASH]]
  * instead of those two characters, and they are restored here, before anything else sees the test.
  */
+const TOKENS = {
+  SLASH: '/', BACKSLASH: '\\',
+  // Not needed, but agents invent them; accept rather than fail to compile.
+  AT: '@', LT: '<', GT: '>', QUOT: '"', QUOTE: '"', QUOTES: '"', DQUOTE: '"', DQ: '"',
+  APOS: "'", SQUOTE: "'", SQ: "'", LBRACE: '{', RBRACE: '}', LBRACKET: '[', RBRACKET: ']',
+  HASH: '#', AMP: '&', PIPE: '|', STAR: '*', PERCENT: '%',
+};
+
 function restore(source) {
-  // Agents sometimes invent more tokens than the two they are told to use ([[AT]], [[<]]): accept
-  // the obvious ones rather than fail to compile.
-  return (source || '').replace(/\[\[SLASH\]\]/g, '/').replace(/\[\[BACKSLASH\]\]/g, '\\')
-    .replace(/\[\[AT\]\]/g, '@').replace(/\[\[LT\]\]/g, '<').replace(/\[\[GT\]\]/g, '>')
+  return (source || '')
+    .replace(/\[\[([A-Z]+)\]\]/g, (m, name) => (name in TOKENS ? TOKENS[name] : m))
     .replace(/\[\[([^\[\]A-Za-z0-9\s])\]\]/g, '$1');
 }
 
