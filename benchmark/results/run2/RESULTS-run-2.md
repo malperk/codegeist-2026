@@ -54,7 +54,9 @@ committed before the run.
   answered that commit with confidence medium.
 - **What the commit really did:** it renamed `appendFixedLengthPad*` to `appendFixedWidthPad*`
   inside the same file. The bug was already present under the old name, from the 2004 commit
-  that added StrBuilder, which is the real bug-inducing commit.
+  that added StrBuilder, which is the real bug-inducing commit. The label audit
+  (`../../label_audit/`, 2026-11-30) confirmed this by behaviour: called by their old names,
+  the methods throw the same NullPointerException before the answer and on the labelled commit.
 - **Why rule v2 missed it:** rule v2 recognises moves of whole files, not renames of methods
   inside a file.
 - **Candidate fix, not applied:** treat the answer as low when the commit deletes a public

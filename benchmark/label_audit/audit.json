@@ -1,0 +1,225 @@
+[
+ {
+  "case": "CLOSURE-D4J-33",
+  "confidence": "high",
+  "fix_subject": "fix a bug in constraint-matching fixes issue 700",
+  "answer_subject": "2012-03-01 push reverse-inference into the type system fixes issue 669",
+  "label_subject": "2011-05-10 Making CheckAccessControls hot-swappable. This needed changes in defining properties on PrototypeObjectType to keep previously inferred jsdoc info.",
+  "behaviour": {
+   "reported": {
+    "commit": "24c113d396a1c3e175bf70fe572b496ff7a68144",
+    "result": "FAIL",
+    "failure": "errors: [JSC_TYPE_MISMATCH: actual parameter 1 of temp3 does not match formal parameter | found   : {b: boolean, n: number, text: (string|undefined)} | required: {b: boolean, n: number, text: string}] expected:<0> but was:<1>"
+   },
+   "fixed": {
+    "commit": "382422adae8e9f07fc23c94089c0ebe08a2174bc",
+    "result": "PASS",
+    "failure": ""
+   },
+   "answer": {
+    "commit": "22784dc96c391b01692ce686eb93b9aa0ef74ede",
+    "result": "FAIL",
+    "failure": "errors: [JSC_TYPE_MISMATCH: actual parameter 1 of temp3 does not match formal parameter | found   : {b: boolean, n: number, text: (string|undefined)} | required: {b: boolean, n: number, text: string}] expected:<0> but was:<1>"
+   },
+   "before answer": {
+    "commit": "7e3e1a667c866458cca12b7ade9965b4e6ddf3c0",
+    "result": "PASS",
+    "failure": ""
+   },
+   "label": {
+    "commit": "091577d5000b2260452cdc79eacf54925de894a3",
+    "result": "PASS",
+    "failure": ""
+   },
+   "before label": {
+    "commit": "de306603cfe39c64672539af78bb74a10439e1b3",
+    "result": "PASS",
+    "failure": ""
+   }
+  },
+  "fix_lines_last_touched_by": {
+   "22784dc96c 2012-03-01 push reverse-inference into the type system fixes issue 669": 2
+  },
+  "fix_touches_answer_lines": 2,
+  "fix_touches_label_lines": 0
+ },
+ {
+  "case": "CLOSURE-D4J-74",
+  "confidence": "high",
+  "fix_subject": "Fix more regressions caused by TRUE/FALSE denormalization. Fixes issue 413",
+  "answer_subject": "2011-02-11 Use !0 and !1 for true and false.",
+  "label_subject": "2009-11-03 Initial commit.",
+  "behaviour": {
+   "reported": {
+    "commit": "d5bf6b425c5d52b28136afc9770876139b34acd7",
+    "result": "FAIL",
+    "failure": ""
+   },
+   "fixed": {
+    "commit": "03fee32a06ccf8257b2da67b9034270be38805ae",
+    "result": "PASS",
+    "failure": ""
+   },
+   "answer": {
+    "commit": "e7ce7f710e1bf297f1a4258b53f22f550fc1f2e3",
+    "result": "FAIL",
+    "failure": ""
+   },
+   "before answer": {
+    "commit": "5b4c4d0a01090fc4a33c47dd02c78135e32834fc",
+    "result": "PASS",
+    "failure": ""
+   },
+   "label": {
+    "commit": "6b49cfd9022fe111bdad745c78ea877fbc2f7ba3",
+    "result": "PASS",
+    "failure": ""
+   },
+   "before label": {
+    "commit": "7e0d71b3d68ad4788a094d8618e2b0aa474cf3db",
+    "result": "ERROR",
+    "failure": ""
+   }
+  },
+  "fix_lines_last_touched_by": {
+   "c9e89727dc 2010-06-22 Change on 2010/06/22 by nicksantos": 4,
+   "510ff24ac5 2010-12-08 Fold a few more comparison cases.": 2,
+   "9de5e9b467 2010-07-01 Change on 2010/06/30 15:06:33 by johnlenz": 1
+  },
+  "fix_touches_answer_lines": 0,
+  "fix_touches_label_lines": 0
+ },
+ {
+  "case": "CLOSURE-D4J-80",
+  "confidence": "high",
+  "fix_subject": "\"delete\" operator with a boolean result. Fixes issue 364",
+  "answer_subject": "2010-09-24 Store finer grain side-effect information on call nodes, also gather and a store call \"result locality\" information on call nodes.",
+  "label_subject": "2011-01-11 Some non-contraversal changes from 304. Based on a patch by Ilia Kantor",
+  "behaviour": {
+   "reported": {
+    "commit": "a2153e7405e09c8fa413a01874c949b8b2bcd32b",
+    "result": "FAIL",
+    "failure": "crash: <java.lang.RuntimeException: INTERNAL COMPILER ERROR. | Please report this problem. | Unexpected expression nodeDELPROP 1 [sourcename: input.js] |  parent:RETURN 1 [sourcename: input.js] |   Node(RETURN): input.js:1:15 | [source unknown] |   Parent(BLOCK): input.js:1:13 | [source unknown] | >"
+   },
+   "fixed": {
+    "commit": "58786c3f717fa506280127265cd68fedf17de0a9",
+    "result": "PASS",
+    "failure": ""
+   },
+   "answer": {
+    "commit": "a095236ba70304d61b8ec02ea316d3504cc0ea1d",
+    "result": "FAIL",
+    "failure": "crash: <java.lang.RuntimeException: INTERNAL COMPILER ERROR. | Please report this problem. | Unexpected expression nodeDELPROP 1 [sourcename: input.js] |  parent:RETURN 1 [sourcename: input.js] |   Node(RETURN): input.js:1:15 | [source unknown] |   Parent(BLOCK): input.js:1:13 | [source unknown] | >"
+   },
+   "before answer": {
+    "commit": "cbce77726061534c6145f7d42b6c7b779f673b56",
+    "result": "PASS",
+    "failure": ""
+   },
+   "label": {
+    "commit": "711b76ac1015234f86805f1735ff2c3da195f55c",
+    "result": "FAIL",
+    "failure": "crash: <java.lang.RuntimeException: INTERNAL COMPILER ERROR. | Please report this problem. | Unexpected expression nodeDELPROP 1 [sourcename: input.js] |  parent:RETURN 1 [sourcename: input.js] |   Node(RETURN): input.js:1:15 | [source unknown] |   Parent(BLOCK): input.js:1:13 | [source unknown] | >"
+   },
+   "before label": {
+    "commit": "4839e1ea57f9a1a26debd2cc8f22beef7282b490",
+    "result": "FAIL",
+    "failure": "crash: <java.lang.RuntimeException: INTERNAL COMPILER ERROR. | Please report this problem. | Unexpected expression nodeDELPROP 1 [sourcename: input.js] |  parent:RETURN 1 [sourcename: input.js] |   Node(RETURN): input.js:1:15 | [source unknown] |   Parent(BLOCK): input.js:1:13 | [source unknown] | >"
+   }
+  },
+  "fix_lines_last_touched_by": {
+   "711b76ac10 2011-01-11 Some non-contraversal changes from 304. Based on a patch by Ilia Kantor": 2,
+   "6a2378d43d 2010-09-27 Take advantage of the finer grain side-effect information when determining sid": 2
+  },
+  "fix_touches_answer_lines": 0,
+  "fix_touches_label_lines": 2
+ },
+ {
+  "case": "CLOSURE-D4J-120",
+  "confidence": "high",
+  "fix_subject": "Fix inlining bug in https://code.google.com/p/closure-compiler/issues/detail?id=1053 Attempt 2 Fixes issue 1053 ------------- Created by MOE: http://code.google.com/p/moe-java MOE_MIGRATED_REVID=50800167",
+  "answer_subject": "2009-11-10 Fix synthesis of vars in DEFAULT mode. Better variable inlining Better function inlining Assorted bug fixes",
+  "label_subject": "2013-08-12 Automated g4 rollback of changelist 50726739.",
+  "behaviour": {
+   "reported": {
+    "commit": "9f890320310e8ecb8dd2b6dc043eb24d8b0a25c6",
+    "result": "FAIL",
+    "failure": "self comparison: vara;functionb(){a=Math.random();0.5>a&&b();if(a!==a)throw\"reset()wascalled\";}b();"
+   },
+   "fixed": {
+    "commit": "0123fd5303c85d0d26add64aa2e19fee33f73aaa",
+    "result": "PASS",
+    "failure": ""
+   },
+   "answer": {
+    "commit": "78995bf9e88599055a8c4165d89c09dc92a44b30",
+    "result": "FAIL",
+    "failure": ""
+   },
+   "before answer": {
+    "commit": "7efb21a25bb44dcfc513d584c6b191aeacfba367",
+    "result": "PASS",
+    "failure": ""
+   },
+   "label": {
+    "commit": "000ea0f8d6684bb9ff84a483d4ff44952b29d3f7",
+    "result": "FAIL",
+    "failure": "self comparison: vara;functionb(){a=Math.random();0.5>a&&b();if(a!==a)throw\"reset()wascalled\";}b();"
+   },
+   "before label": {
+    "commit": "2aee36e667526ff8b0b5e6dad66506acee920ea6",
+    "result": "PASS",
+    "failure": ""
+   }
+  },
+  "fix_lines_last_touched_by": {
+   "d1df970451 2010-06-10 Change on 2010/06/09 by nicksantos": 2
+  },
+  "fix_touches_answer_lines": 0,
+  "fix_touches_label_lines": 0
+ },
+ {
+  "case": "LANG-D4J-47",
+  "confidence": "medium",
+  "fix_subject": "Applying my patch from LANG-412; fixing Peter Oxenham's report that the appendFixedWidthPadRight and appendFixedWidthPadLeft are not null safe if the nullText has not been set",
+  "answer_subject": "2005-07-09 New methods and testing of StrBuilder",
+  "label_subject": "2004-10-16 Add initial version of StrBuilder, currently without any tests",
+  "behaviour": {
+   "reported": {
+    "commit": "2e8e3f46ba0a41d95c38875cf6a7153816262123",
+    "result": "NOCOMPILE",
+    "failure": ""
+   },
+   "fixed": {
+    "commit": "1fe5439baf32af2114958e3cfc3512bd72c84773",
+    "result": "NOCOMPILE",
+    "failure": ""
+   },
+   "answer": {
+    "commit": "32e80fc5e88029f212c0d6d3f179ab8e532c2bae",
+    "result": "NOCOMPILE",
+    "failure": ""
+   },
+   "before answer": {
+    "commit": "85c052b7b8f71848c4d5d073aba8485cab2ff314",
+    "result": "FAIL",
+    "failure": "NPE with null text (old method names)"
+   },
+   "label": {
+    "commit": "1ae0107b3542815a86879738853d1a079310ae28",
+    "result": "FAIL",
+    "failure": "NPE with null text (old method names)"
+   },
+   "before label": {
+    "commit": "5111ae7db08a70323a51a21df0bbaf46f21e072e",
+    "result": "NOCOMPILE",
+    "failure": ""
+   }
+  },
+  "fix_lines_last_touched_by": {
+   "1ae0107b3 2004-10-16 Add initial version of StrBuilder, currently without any tests": 4
+  },
+  "fix_touches_answer_lines": 0,
+  "fix_touches_label_lines": 4
+ }
+]
