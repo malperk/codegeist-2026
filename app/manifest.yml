@@ -143,6 +143,21 @@ modules:
           type: string
           required: true
           description: Complete Java source file of the test class.
+  jira:issuePanel:
+    - key: bug-origin-panel
+      resource: panel
+      resolver:
+        function: ui-resolver
+      render: native
+      title: Bug Origin
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  jira:projectPage:
+    - key: bug-origin-project
+      resource: project
+      resolver:
+        function: ui-resolver
+      render: native
+      title: Bug Origin
   consumer:
     - key: bisect-consumer
       queue: bisect-jobs
@@ -163,6 +178,13 @@ modules:
       timeoutSeconds: 900
     - key: benchmark-fn
       handler: index.benchmark
+    - key: ui-resolver
+      handler: ui.handler
+resources:
+  - key: panel
+    path: src/frontend/panel.jsx
+  - key: project
+    path: src/frontend/project.jsx
 remotes:
   - key: runner
     baseUrl: https://lang-runner-635310109865.europe-west2.run.app

@@ -1,0 +1,38 @@
+[
+ {
+  "id": "LANG-D4J-13",
+  "repo": "commons-lang",
+  "revision": "81797ed4402a982f90bd903c7437aeea4e3933f5",
+  "expected": "b82ab99340a46e28320d6b48dd1d5e6fc3bce98e",
+  "summary": "[LANG-788] SerializationUtils throws ClassNotFoundException when cloning primitive classes",
+  "description": "If a serializable object contains a reference to a primitive class, e.g. int.class or int[].class, the SerializationUtils throw a ClassNotFoundException when trying to clone that object.\n\n{noformat}\nimport org.apache.commons.lang3.SerializationUtils;\nimport org.junit.Test;\n\n\npublic class SerializationUtilsTest {\n\n\t\n\t@Test\n\tpublic void primitiveTypeClassSerialization(){\n\t\tClass<?> primitiveType = int.class;\n\t\t\n\t\tClass<?> clone = SerializationUtils.clone(primitiveType);\n\t\tassertEquals(primitiveType, clone);\n\t}\n}\n{noformat} \n\nThe problem was already reported as a java bug http://bugs.sun.com/view_bug.do?bug_id=4171142 and ObjectInputStream is fixed since java version 1.4.\nThe SerializationUtils problem arises because the SerializationUtils internally use the ClassLoaderAwareObjectInputStream that overrides the ObjectInputStream's\nresoleClass method without delegating to the super method in case of a ClassNotFoundException.\n\nI understand the intention of the ClassLoaderAwareObjectInputStream, but this implementation should also implement a fallback to the original implementation.\n\nFor example:\n{noformat}\n        protected Class<?> resolveClass(ObjectStreamClass desc) throws IOException, ClassNotFoundException {\n            String name = desc.getName();\n            try {\n                return Class.forName(name, false, classLoader);\n            } catch (ClassNotFoundException ex) {\n            \ttry {\n            \t     return Class.forName(name, false, Thread.currentThread().getContextClassLoader());\n            \t} catch (Exception e) {\n\t\t     return super.resolveClass(desc);\n\t\t}\n            }\n        }\n{noformat}\n\nHere is the code in ObjectInputStream that fixed the java bug.\n{noformat}\n    protected Class<?> resolveClass(ObjectStreamClass desc)\n\tthrows IOException, ClassNotFoundException\n    {\n\tString name = desc.getName();\n\ttry {\n\t    return Class.forName(name, false, latestUserDefinedLoader());\n\t} catch (ClassNotFoundException ex) {\n\t    Class cl = (Class) primClasses.get(name);\n\t    if (cl != null) {\n\t\treturn cl;\n\t    } else {\n\t\tthrow ex;\n\t    }\n\t}\n    }\n{noformat}\n\n\n--- Comment by Marcos Vinícius da Silva [not a committer then] (2012-02-29):\nAttaching patch.\n\n(Mirrored from Apache Jira LANG-788, reported 2012-02-11 by René Link [not a committer then].)",
+  "source": "https://issues.apache.org/jira/browse/LANG-788"
+ },
+ {
+  "id": "LANG-D4J-6",
+  "repo": "commons-lang",
+  "revision": "f5a83bb90cf7b318ac72823e6b99d01d060abe41",
+  "expected": "2c1b5be146585dc8b27aedebca959f92da19094e",
+  "summary": "[LANG-857] StringIndexOutOfBoundsException in CharSequenceTranslator",
+  "description": "I found that there is bad surrogate pair handling in the CharSequenceTranslator\n\nThis is a simple test case for this problem.\n\\uD83D\\uDE30 is a surrogate pair.\n\n{code:java}\n@Test\npublic void testEscapeSurrogatePairs() throws Exception {\n    assertEquals(\"\\uD83D\\uDE30\", StringEscapeUtils.escapeCsv(\"\\uD83D\\uDE30\"));\n}\n{code}\n\nYou'll get the exception as shown below.\n\n{code}\njava.lang.StringIndexOutOfBoundsException: String index out of range: 2\n\tat java.lang.String.charAt(String.java:658)\n\tat java.lang.Character.codePointAt(Character.java:4668)\n\tat org.apache.commons.lang3.text.translate.CharSequenceTranslator.translate(CharSequenceTranslator.java:95)\n\tat org.apache.commons.lang3.text.translate.CharSequenceTranslator.translate(CharSequenceTranslator.java:59)\n\tat org.apache.commons.lang3.StringEscapeUtils.escapeCsv(StringEscapeUtils.java:556)\n{code}\n\nPatch attached, the method affected:\n# public final void translate(CharSequence input, Writer out) throws IOException\n\n\n\n(Mirrored from Apache Jira LANG-857, reported 2012-11-20 by Kazuki Hamasaki [not a committer then].)",
+  "source": "https://issues.apache.org/jira/browse/LANG-857"
+ },
+ {
+  "id": "CLOSURE-D4J-85",
+  "repo": "closure-compiler",
+  "revision": "2410995673fcaaaec5d4d48eae9139127c64acac",
+  "expected": "2581851be3b2202bd48d4c76889b020f4cecebf6",
+  "summary": "[closure-compiler #311] Reproduceable crash with switch statement",
+  "description": "When attempting to compile the following code with default options (-jar compiler.jar --js filename) always produces the same error.\r\n\r\nfunction a(b) {\r\n  switch (b.v) {\r\n    case 'SWITCH':\r\n      if (b.i >= 0) {\r\n        return b.o;\r\n      } else {\r\n        return undefined;\r\n      }\r\n      break;\r\n  }\r\n}\r\n\r\nWhenever I try and compile the above script I get a RuntimeException thrown:\r\n\r\nINTERNAL COMPILER ERROR.\r\nPlease report this problem.\r\nnull\r\n  Node(BREAK): C:\\test.js:11:3\r\n      break;\r\n  Parent: NULL\r\n\r\nThe result of calling --version on compiler.jar:\r\n\r\nVersion: 20100917 (revision 440)\r\nBuilt on: 2010/09/17 17:55\r\n\r\nThe result of calling -version on java.exe:\r\n\r\njava version \"1.6.0_11\"\r\nJava(TM) SE Runtime Environment (build 1.6.0_11-b03)\r\nJava HotSpot(TM) Client VM (build 11.0-b16, mixed mode, sharing)\r\n\r\nAnyone else with the same issue - to work around in the short term, comment out the \"break;\" line.\n\n--- Comment 1 (2011-01-06):\nThanks for the report\n\n(Mirrored from the Google Code archive of Closure Compiler, issue 311, reported 2011-01-06.)",
+  "source": "https://storage.googleapis.com/google-code-archive/v2/code.google.com/closure-compiler/issues/issue-311.json"
+ },
+ {
+  "id": "R2CTRL-NAB-LANG-639",
+  "repo": "commons-lang",
+  "revision": "50c1fdecb4ed33ec1bb0d449f294c299d5369701",
+  "expected": "decline (closed as not a bug)",
+  "summary": "[LANG-639] Compile error using ArrayUtils.add",
+  "description": "Hi,\n\nSorry for bothering. I've googled it but cannot find the solution. I am new to commons.lang. \n\nI tried to use ArrayUtils.add(arrString, aString); but got the following compile error. (Here arrString is a type of String[], and aString type of String)\n\nincompatible types\nfound   : java.lang.Object[]\nrequired: java.lang.String[]\nString[] sa = ArrayUtils.add(arrString, aString); \n\nI've also tried other types. All have this compile error. I don't know why. \n\nThanks.\n\nBest\n\nZhongxian\n\n\n--- Comment by Zhongxian Gu [not a committer then] (2010-08-04):\nSorry about that. My bad. I found the problem. \n\n--- Comment by James Carman [not a committer then] (2010-08-04):\nFor issues such as this, please use commons user email list (http://commons.apache.org/lang/mail-lists.html) for support.  If we determine that there is a true bug/issue with the code, we'll urge you to open up a JIRA.\n\n(Mirrored from Apache Jira LANG-639, reported 2010-08-04 by Zhongxian Gu [not a committer then].)",
+  "source": "https://issues.apache.org/jira/browse/LANG-639"
+ }
+]
