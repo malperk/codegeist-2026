@@ -45,6 +45,7 @@ The agent never sees them.
   The panel refreshes itself while the bisection runs.
 - **As a comment:** the same answer is posted on the issue when the bisection finishes.
 - **For the whole project:** the Bug Origin tab lists every result.
+- **When the agent declines** (LANG-639), it says why in the Rovo chat and starts no bisection.
 
 ## Good to know
 - **The agent is a language model.** A run can produce a different test from the one in our
