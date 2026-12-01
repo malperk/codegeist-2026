@@ -26,13 +26,12 @@
  {
   "id": "scene3",
   "audio": "audio/scene3.wav",
-  "seconds": 22.8,
+  "seconds": 23.7,
   "captions": [
    "Bug Origin is a Rovo agent that lives in Jira.",
-   "When a bug is filed, an Automation rule wakes it up.",
-   "Nobody touches anything from here.",
+   "Open a bug and ask it where the bug came from, or let an Automation rule start it on every new bug.",
    "The agent reads the whole report, including who said what, and decides whether it is a bug at all.",
-   "Then it writes a small test that reproduces it, and runs it once on the reported version, to make sure the test really fails there."
+   "Then it writes a small test that reproduces the bug, and runs it on the reported version, to make sure the test really fails there."
   ]
  },
  {
@@ -60,32 +59,56 @@
  {
   "id": "scene6",
   "audio": "audio/scene6.wav",
-  "seconds": 16.2,
+  "seconds": 18.1,
   "captions": [
    "The answer:",
    "a patch from August 2011, six months before the report.",
    "It was itself a fix, for another user's class loading problem.",
    "One fix quietly caused the next bug.",
-   "Now the team knows where it came from, and which kind of change to review harder."
+   "The panel on the issue shows the test, the search and the evidence, and the answer is posted as a comment."
   ]
  },
  {
   "id": "scene7",
   "audio": "audio/scene7.wav",
-  "seconds": 26.52,
+  "seconds": 27.07,
   "captions": [
-   "We measured it before we believed it:",
-   "real Commons Lang bugs whose origins are known, and reports that are not bugs at all, fixed in advance.",
-   "The first run found the exact commit for six bugs out of eighteen.",
-   "We published every miss, fixed the causes, and ran again:",
+   "We measured it before we believed it, with the test cases fixed in advance.",
+   "On Apache Commons Lang, the first run found the exact commit for six bugs out of eighteen, and it was right every time it was confident.",
+   "We published every miss, fixed the causes, and ran the same bugs again:",
    "twelve out of eighteen.",
-   "When it was confident, it was right twelve times out of thirteen.",
-   "It abstained when it could not be sure, and fooled itself once, on a renamed method, which we now know how to catch."
+   "Then a second, unrelated codebase:",
+   "Google's Closure Compiler.",
+   "Against the published answers, it was right only three times out of seven when it was confident."
   ]
  },
  {
   "id": "scene8",
   "audio": "audio/scene8.wav",
+  "seconds": 30.2,
+  "captions": [
+   "So we checked those four disagreements, the same way for each.",
+   "In three of them, the published answer could not be right:",
+   "at that commit the bug was not there yet, or it was already there before it.",
+   "We checked one of our Commons Lang misses too, and there the published answer was right.",
+   "We kept the pre-registered score as the headline, and published the audit next to it:",
+   "six out of seven.",
+   "The real weakness on Closure is writing the test.",
+   "For fifteen of its twenty-four bugs, the agent did not produce a valid one."
+  ]
+ },
+ {
+  "id": "scene9",
+  "audio": "audio/scene9.wav",
+  "seconds": 9.2,
+  "captions": [
+   "You can try it yourself.",
+   "Install the app, add four real bug reports with one click, and compare Bug Origin's answers with the expected ones."
+  ]
+ },
+ {
+  "id": "scene10",
+  "audio": "audio/scene10.wav",
   "seconds": 8.57,
   "captions": [
    "Bug Origin.",

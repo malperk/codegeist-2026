@@ -1,6 +1,6 @@
 # Bug Origin demo video: script and shot list
 
-Target length: about 3:15 (rules: under 5 minutes, YouTube). Narration: Kokoro `af_heart`, one
+Target length: about 3:10 (draft 3: 3:10) (rules: under 5 minutes, YouTube). Narration: Kokoro `af_heart`, one
 audio file per scene; each scene lasts as long as its narration plus a short pause. Captions are
 burned in. No music, or royalty-free only.
 
@@ -10,7 +10,7 @@ them (the second codebase is not run yet).
 
 ---
 
-### 1. The bug (0:00-0:25)
+### 1. The bug
 **Screen:** Apache Jira issue LANG-788, as filed in February 2012. Zoom on the summary, then on the
 four-line test in the description.
 **Narration:**
@@ -20,7 +20,7 @@ four-line test in the description.
 
 **Source:** https://issues.apache.org/jira/browse/LANG-788
 
-### 2. The question nobody has time for (0:25-0:45)
+### 2. The question nobody has time for
 **Screen:** Bisection scene title card: "3,274 commits. Which one broke it?" over a history line.
 **Narration:**
 > By then the project had more than three thousand commits. Finding the culprit by hand means
@@ -29,18 +29,15 @@ four-line test in the description.
 
 **Source:** `benchmark/results/run2/run-2.jsonl` (LANG-D4J-13, total commits on the history).
 
-### 3. Bug Origin in Jira (0:45-1:20)
-**Screen:** Live recording on the demo site. A new bug is created; the Automation rule starts the
-Rovo agent; the agent's reply comment appears; then the result comment. Zoom on each comment.
+### 3. Bug Origin in Jira
+**Screen:** Rovo chat with the Bug Origin agent on BOD-1, the Automation rule, then the issue panel
+with the agent's checked test.
 **Narration:**
-> Bug Origin is a Rovo agent that lives in Jira. When a bug is filed, an Automation rule wakes it
-> up. Nobody touches anything from here. The agent reads the whole report, including who said
-> what, and decides whether it is a bug at all. Then it writes a small test that reproduces it,
-> and runs it once on the reported version, to make sure the test really fails there.
+> Bug Origin is a Rovo agent that lives in Jira. Open a bug and ask it where the bug came from, or let an Automation rule start it on every new bug. The agent reads the whole report, including who said what, and decides whether it is a bug at all. Then it writes a small test that reproduces the bug, and runs it on the reported version, to make sure the test really fails there.
 
-**Source:** issue CLANG-75 on the demo site (run 2), Automation rule "Bug Origin on new bug".
+**Source:** BOD-1 on the demo site (live run, 2026-11-30), Automation rule "Bug Origin on new bug".
 
-### 4. The test repairs itself (1:20-1:40)
+### 4. The test repairs itself
 **Screen:** Animated card sequence from a real check log: first attempt "does not compile" with
 the compiler line, the API list, second attempt "fails as reported".
 **Narration:**
@@ -49,7 +46,7 @@ the compiler line, the API list, second attempt "fails as reported".
 
 **Source:** `run-2.jsonl`, LANG-D4J-45 checks: NOCOMPILE, NOCOMPILE, FAIL.
 
-### 5. The search (1:40-2:05)
+### 5. The search
 **Screen:** The bisection animation (prototype scene), replayed from the recorded run: 5 rounds,
 4 builds in parallel, ending on commit b82ab99.
 **Narration:**
@@ -59,35 +56,38 @@ the compiler line, the API list, second attempt "fails as reported".
 
 **Source:** `video/src/data/bisect-lang-788.json`, replayed by `harness/bisect_bic.py pick()`.
 
-### 6. The answer, and the twist (2:05-2:25)
-**Screen:** The result comment on the Jira issue; zoom on the commit link; GitHub commit page title.
+### 6. The answer, and the twist
+**Screen:** GitHub commit page of b82ab99, then the issue panel's answer card from the live run.
 **Narration:**
-> The answer: a patch from August 2011, six months before the report. It was itself a fix, for
-> another user's class loading problem. One fix quietly caused the next bug. Now the team knows
-> where it came from, and which kind of change to review harder.
+> The answer: a patch from August 2011, six months before the report. It was itself a fix, for another user's class loading problem. One fix quietly caused the next bug. The panel on the issue shows the test, the search and the evidence, and the answer is posted as a comment.
 
-**Source:** commit b82ab9934 (2011-08-02), "Applying Sven Ludwig's patch from LANG-626".
+**Source:** commit b82ab9934 (2011-08-02); BOD-1 panel (29 test runs in 132 s, live run).
 
-### 7. How often is it right? (2:25-2:55)
-**Screen:** Animated scoreboard built from the result files: run 1 vs run 2, the misses listed.
+### 7. How often is it right?
+**Screen:** Scoreboard from `src/data/scoreboard.json`: Commons Lang run 1 and its re-run, then
+Closure Compiler against the pre-registered labels.
 **Narration:**
-> We measured it before we believed it: real Commons Lang bugs whose origins are known, and
-> reports that are not bugs at all, fixed in advance. The first run found the exact commit for
-> six bugs out of eighteen. We published every miss, fixed the causes, and ran again: twelve out
-> of eighteen. When it was confident, it was right twelve times out of thirteen. It abstained
-> when it could not be sure, and fooled itself once, on a renamed method, which we now know how
-> to catch.
+> We measured it before we believed it, with the test cases fixed in advance. On Apache Commons Lang, the first run found the exact commit for six bugs out of eighteen, and it was right every time it was confident. We published every miss, fixed the causes, and ran the same bugs again: twelve out of eighteen. Then a second, unrelated codebase: Google's Closure Compiler. Against the published answers, it was right only three times out of seven when it was confident.
 
-**Source:** `benchmark/results/run2/RESULTS-run-2.md` **(update)**.
+**Source:** the three results files; `build_data.py`.
 
-### 8. Close (2:55-3:15)
-**Screen:** Closing card: Bug Origin, "Rovo agent · Forge · Jira Automation · Cloud Run", repo URL,
-"every claim has a link: CLAIMS.md".
+### 8. Checking the answer key
+**Screen:** One card per audited disagreement (verdicts derived from `audit.json`), the headline
+score next to the audited one, then the real weakness (valid tests written).
 **Narration:**
-> Bug Origin. File a bug, and get its origin, with the evidence attached. Every number in this
-> video links to the run that produced it.
+> So we checked those four disagreements, the same way for each. In three of them, the published answer could not be right: at that commit the bug was not there yet, or it was already there before it. We checked one of our Commons Lang misses too, and there the published answer was right. We kept the pre-registered score as the headline, and published the audit next to it: six out of seven. The real weakness on Closure is writing the test. For fifteen of its twenty-four bugs, the agent did not produce a valid one.
 
----
+**Source:** `benchmark/label_audit/` (post hoc, one-sided; stated on screen).
+
+### 9. Try it
+**Screen:** The project page: four sample reports with expected answers, and the results.
+**Narration:**
+> You can try it yourself. Install the app, add four real bug reports with one click, and compare Bug Origin's answers with the expected ones.
+
+### 10. Close
+**Screen:** Closing card with the repository and CLAIMS.md.
+**Narration:**
+> Bug Origin. File a bug, and get its origin, with the evidence attached. Every number in this video links to the run that produced it.
 
 ## Production plan
 - **Scenes 2, 4, 5 and 7** are Remotion animations generated from the JSON files named above.

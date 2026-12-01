@@ -6,6 +6,7 @@ import { Card } from './Card';
 import { Checks } from './Checks';
 import { Closing } from './Closing';
 import { Scoreboard } from './Scoreboard';
+import { Audit } from './Audit';
 import { ShotScene } from './ShotScene';
 import scenes from './data/scenes.json';
 import lang788 from '../public/shots/lang-788.json';
@@ -23,22 +24,27 @@ const Split = ({ parts }: { parts: [number, React.ReactNode][] }) => (
 
 const visuals = (i: number): React.ReactNode => {
   const f = frames(i);
+  const part = (x: number) => Math.round(f * x);
   switch (i) {
     case 0: return <ShotScene image="shots/lang-788.png" shot={lang788} keys={[
       { at: 0, target: 'full' }, { at: 3.5, target: 'summary', pad: 120, highlight: true },
       { at: 8.5, target: 'test', pad: 60, highlight: true }, { at: 15, target: 'created', pad: 260, highlight: true }]} />;
     case 1: return <Bisection mode="intro" />;
     case 2: return <Split parts={[
-      [Math.round(f * 0.3), <Card image="shots/automation-rule.png" width={640} label="Jira Automation: on every new bug" />],
-      [Math.round(f * 0.3), <Card image="shots/clang75-header.png" width={1100} label="The bug, as filed (CLANG-75, a mirror of LANG-788)" />],
-      [f - 2 * Math.round(f * 0.3), <Card image="shots/clang75-agent-reply.png" width={900} label="The Rovo agent's reply" />]]} />;
-    case 3: return <Checks />;
+      [part(0.3), <Card image="shots/bod1-rovo-chat.png" width={660} label="Rovo chat: the Bug Origin agent on the issue" />],
+      [part(0.2), <Card image="shots/automation-rule.png" width={640} label="Or Jira Automation: on every new bug" />],
+      [f - part(0.5), <Card image="shots/bod1-panel-test.png" width={1080} label="The agent's test, checked on the reported revision" />]]} />;
+    case 3: return <Split parts={[
+      [part(0.6), <Checks />],
+      [f - part(0.6), <Card image="shots/bod3-panel-checks.png" width={1150} label="The same loop on a Closure Compiler bug" />]]} />;
     case 4: return <Bisection mode="search" />;
     case 5: return <Split parts={[
-      [Math.round(f * 0.4), <Card image="shots/clang75-result-top.png" width={1150} label="The result, posted on the issue" from={1.0} to={1.04} />],
-      [f - Math.round(f * 0.4), <ShotScene image="shots/commit-b82ab99.png" shot={commit} keys={[
-        { at: 0, target: 'title', pad: 300 }, { at: 2.5, target: 'message', pad: 80, highlight: true }, { at: 7, target: 'date', pad: 400, highlight: true }]} />]]} />;
+      [part(0.55), <ShotScene image="shots/commit-b82ab99.png" shot={commit} keys={[
+        { at: 0, target: 'title', pad: 300 }, { at: 2.5, target: 'message', pad: 80, highlight: true }, { at: 7, target: 'date', pad: 400, highlight: true }]} />],
+      [f - part(0.55), <Card image="shots/bod1-panel-result.png" width={1150} label="On the issue: the answer and its evidence (live run, 30 Nov 2026)" />]]} />;
     case 6: return <Scoreboard />;
+    case 7: return <Audit />;
+    case 8: return <Card image="shots/bod-project-page.png" width={1600} label="Try it: four real bugs, one click, expected answers beside them" />;
     default: return <Closing />;
   }
 };

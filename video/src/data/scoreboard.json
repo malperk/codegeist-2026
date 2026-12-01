@@ -15,8 +15,30 @@
   "controls": 9,
   "falseConfidence": 1
  },
+ "closure": {
+  "cases": 24,
+  "exact": 3,
+  "confident": 7,
+  "confidentWrong": 4,
+  "controls": 9,
+  "falseConfidence": 2,
+  "validTests": 9
+ },
+ "closureAudited": {
+  "exact": 6,
+  "confident": 7
+ },
+ "verdicts": {
+  "CLOSURE-D4J-33": "label wrong",
+  "CLOSURE-D4J-74": "label wrong",
+  "CLOSURE-D4J-80": "label wrong",
+  "CLOSURE-D4J-120": "undecided",
+  "LANG-D4J-47": "label right"
+ },
  "sources": [
   "benchmark/results/heldout/heldout-run-1.jsonl",
-  "benchmark/results/run2/run-2.jsonl"
+  "benchmark/results/run2/run-2.jsonl",
+  "benchmark/closure/results/heldout/heldout-run-1.jsonl",
+  "benchmark/label_audit/audit.json"
  ]
 }
