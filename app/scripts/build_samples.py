@@ -22,6 +22,25 @@ import driver  # noqa: E402
 SAMPLES = ["LANG-D4J-13", "LANG-D4J-6", "CLOSURE-D4J-85", "R2CTRL-NAB-LANG-639"]
 
 
+# The test the agent wrote for each sample in a published run, so the panel can replay the search
+# on a site without Rovo. The agent's own reasoning is not replayed: only its checked test.
+RECORDED = {"LANG-D4J-13": "benchmark/results/run2/run-2.jsonl", "LANG-D4J-6": "benchmark/results/run2/run-2.jsonl",
+            "CLOSURE-D4J-85": "benchmark/closure/results/heldout/heldout-run-1.jsonl"}
+
+
+def recorded_test(case_id: str) -> dict | None:
+    path = RECORDED.get(case_id)
+    if not path:
+        return None
+    for line in open(ROOT / path):
+        r = json.loads(line)
+        if r["case_id"] == case_id:
+            rec = r["record"]
+            return {"testClass": rec["testClass"], "testMethod": rec["testMethod"], "testSource": rec["testSource"],
+                    "from": f"{path} ({r['issue']}, {r['created_at'][:10]})"}
+    return None
+
+
 def main() -> None:
     out = []
     for case_id in SAMPLES:
@@ -45,6 +64,8 @@ def main() -> None:
                     "expected": row.get("bug_inducing_commit") or "decline (closed as not a bug)",
                     "summary": f"[{row['jira_issue']}] {summary}", "description": description,
                     "source": f"https://issues.apache.org/jira/browse/{row['jira_issue']}"})
+    for s in out:
+        s["recorded"] = recorded_test(s["id"])
     path = ROOT / "app/src/samples.json"
     path.write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
     for s in out:

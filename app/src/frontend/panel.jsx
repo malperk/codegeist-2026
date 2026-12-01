@@ -8,7 +8,7 @@
  */
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, {
-  Box, CodeBlock, Heading, Inline, Link, Lozenge, SectionMessage, Spinner, Stack, Strong, Text, Button,
+  Box, CodeBlock, Heading, Inline, Link, LoadingButton, Lozenge, SectionMessage, Spinner, Stack, Strong, Text, Button,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
 
@@ -80,6 +80,43 @@ function Outcome({ data }) {
   );
 }
 
+/** The agent's test from a recorded benchmark run, replayed on a site without Rovo. */
+function Recorded({ recorded }) {
+  return (
+    <Stack space="space.100">
+      <Text>
+        Replayed without Rovo: this is the test the Bug Origin agent wrote for the same report in a
+        published benchmark run ({recorded.from}). It was not written on this site.
+      </Text>
+      <CodeBlock language="java" text={recorded.source} />
+    </Stack>
+  );
+}
+
+/** Offered on sample issues before any search, for sites where Rovo is not available. */
+function Replay({ onStarted }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const start = async () => {
+    setBusy(true);
+    const r = await invoke('replayRecorded');
+    setBusy(false);
+    if (r.error) setError(r.error); else onStarted();
+  };
+  return (
+    <SectionMessage appearance="information" title="No Rovo on this site?">
+      <Stack space="space.100">
+        <Text>
+          You can still watch the search: replay it with the test the agent wrote for this report in a
+          published benchmark run. The search, the confidence and the answer are computed live.
+        </Text>
+        <Inline><LoadingButton appearance="primary" isLoading={busy} onClick={start}>Run the search with the recorded test</LoadingButton></Inline>
+        {error && <Text>{error}</Text>}
+      </Stack>
+    </SectionMessage>
+  );
+}
+
 function App() {
   const [data, setData] = useState(null);
   const load = () => invoke('issueStatus').then(setData);
@@ -105,7 +142,8 @@ function App() {
         </Text>
       </Box>
       <Heading size="small">1. Failing test written by the agent</Heading>
-      <Checks checks={data.checks} />
+      {data.recorded ? <Recorded recorded={data.recorded} /> : <Checks checks={data.checks} />}
+      {data.replayable && !data.checks.length && <Replay onStarted={load} />}
       {data.job && <Heading size="small">2. Bisection</Heading>}
       <Outcome data={data} />
       <Inline><Button appearance="subtle" onClick={load}>Refresh</Button></Inline>

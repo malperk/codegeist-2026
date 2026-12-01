@@ -1,16 +1,23 @@
 # Trying Bug Origin (about 10 minutes)
 
-What you need: a Jira Cloud site with Rovo, and permission to install apps and create issues in
-one project. Bug Origin runs its builds on its own server, so you install nothing else.
+What you need: a Jira Cloud site where you can install apps and create issues in one project.
+- **With Rovo** on the site, you can run the whole flow.
+- **Without Rovo**, the sample reports can still replay the search with the test the agent wrote
+  for them (step 3b).
+
+Bug Origin runs its builds on its own server, so you install nothing else.
 
 ## 1. Install
 1. Open the installation link from the Devpost submission and pick your site.
-2. The first time you open a Bug Origin view, Jira asks you to allow access ("Allow access").
-   The app creates issues and reads them as you, so Jira's own permissions apply.
+2. You must be signed in with an Atlassian account that administers the site: the installer only
+   lists those sites.
+3. If Jira asks you to allow access the first time you open a Bug Origin view, allow it. The app
+   creates and reads issues as you, so Jira's own permissions apply.
 
 ## 2. Add the sample bug reports
-1. Open any Jira project (space). Click **+** at the end of its tabs, choose **Bug Origin**
-   under *Apps*, then **Add to navigation**.
+1. Open any Jira project (space). The **Bug Origin** tab is usually already there. If it is not,
+   click **+** at the end of the tabs, choose **Bug Origin** under *Apps*, then **Add to
+   navigation**.
 2. Open the **Bug Origin** tab and click **Add these 4 bug reports to this project**.
 
 The four issues are real bug reports, copied from the projects' own trackers with only the
@@ -35,6 +42,14 @@ The agent never sees them.
    - writes a JUnit test and checks it on the revision the bug was reported against (up to 3
      attempts, enforced by the app);
    - starts the bisection.
+
+## 3b. No Rovo on your site?
+1. Open one of the three sample bugs (not LANG-639).
+2. In the Bug Origin panel, click **Run the search with the recorded test**.
+   - This uses the test the agent wrote for the same report in a published benchmark run. The
+     panel names the run.
+   - The search, the confidence and the answer are computed live, on your issue.
+   - You skip only the agent's reading and test writing.
 
 ## 4. Watch the result
 - **On the issue:** open the **Bug Origin** panel with the app icon under the issue title

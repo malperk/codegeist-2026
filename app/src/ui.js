@@ -11,10 +11,12 @@
 import Resolver from '@forge/resolver';
 import api, { route } from '@forge/api';
 import { kvs, WhereConditions } from '@forge/kvs';
+import { Queue } from '@forge/events';
 import { CODEBASES, DEFAULT_REPO } from './codebases';
 import SAMPLES from './samples.json';
 
 const resolver = new Resolver();
+const queue = new Queue({ key: 'bisect-jobs' }); // the same queue the Rovo action uses
 
 /** The user can open this issue (Jira answers 404 otherwise). */
 async function canSeeIssue(issueKey) {
@@ -33,7 +35,10 @@ async function issueSetup(issueKey) {
   const res = await api.asApp().requestJira(route`/rest/api/3/issue/${issueKey}/properties/bug-origin`);
   if (!res.ok) return { repo: DEFAULT_REPO, revision: null };
   const { value } = await res.json();
-  return { repo: value?.repo in CODEBASES ? value.repo : DEFAULT_REPO, revision: value?.revision || null };
+  return {
+    repo: value?.repo in CODEBASES ? value.repo : DEFAULT_REPO, revision: value?.revision || null,
+    sample: SAMPLES.find((x) => x.id === value?.sample) || null,
+  };
 }
 
 /** Only what the panel shows: no raw logs, at most the last checked test's source. */
@@ -52,8 +57,13 @@ resolver.define('issueStatus', async ({ context }) => {
   const checks = (await kvs.get(`checks:${issueKey}`)) || [];
   const job = await kvs.get(`job:${issueKey}`);
   const cb = CODEBASES[setup.repo];
+  const recorded = await kvs.get(`recorded:${issueKey}`);
   return {
     issueKey,
+    // A sample issue on a site without Rovo can replay the search with the test the agent wrote for
+    // the same report in a published benchmark run (offered only before any search has started).
+    replayable: Boolean(setup.sample?.recorded && !job),
+    recorded: recorded && { from: recorded.from, source: recorded.testSource },
     codebase: cb.name,
     commitUrl: cb.commitUrl,
     revision: setup.revision,
@@ -67,6 +77,29 @@ resolver.define('issueStatus', async ({ context }) => {
       },
     },
   };
+});
+
+/**
+ * Without Rovo: start the search on a sample issue with the agent's recorded test. Only once per
+ * issue, only for the app's own sample reports, and the panel says where the test came from.
+ */
+resolver.define('replayRecorded', async ({ context }) => {
+  const issueKey = context.extension.issue?.key;
+  if (!issueKey || !(await canSeeIssue(issueKey))) return { error: 'This issue is not visible to you.' };
+  const setup = await issueSetup(issueKey);
+  const rec = setup.sample?.recorded;
+  if (!rec || !setup.revision) return { error: 'Only the sample bug reports have a recorded test.' };
+  if (await kvs.get(`job:${issueKey}`)) return { error: 'A search has already run on this issue.' };
+  const startedAt = new Date().toISOString();
+  await kvs.set(`recorded:${issueKey}`, { from: rec.from, testSource: rec.testSource, startedAt });
+  await kvs.set(`job:${issueKey}`, {
+    status: 'queued', startedAt, testClass: rec.testClass, testMethod: rec.testMethod, revision: setup.revision, repo: setup.repo,
+  });
+  await queue.push({ body: {
+    issueKey, revision: setup.revision, repo: setup.repo, testClass: rec.testClass, testMethod: rec.testMethod,
+    testSource: rec.testSource, startedAt,
+  } });
+  return { ok: true };
 });
 
 resolver.define('projectOverview', async ({ context }) => {
