@@ -9,7 +9,7 @@ Atlassian Codegeist 2026 entry: Apps for Software Teams, Best Agents (Rovo).
 - **Try it:** [JUDGES.md](JUDGES.md). Install, add four real bug reports in one click, and get an
   answer in about two minutes.
 - **Every claim, with its evidence:** [CLAIMS.md](CLAIMS.md).
-- **Demo video:** (YouTube link added at submission).
+- **Demo video (3:10):** https://youtu.be/mqyP8ouCJA8
 
 ## How it works
 
