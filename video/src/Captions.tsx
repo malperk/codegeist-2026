@@ -1,9 +1,10 @@
 /** Burned-in captions: each sentence gets screen time in proportion to its length. */
-import { useCurrentFrame, useVideoConfig } from 'remotion';
+import { getInputProps, useCurrentFrame, useVideoConfig } from 'remotion';
 
 export const Captions = ({ sentences, seconds, delay = 0 }: { sentences: string[]; seconds: number; delay?: number }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  if (getInputProps().noCaptions) return null; // still images for the Devpost gallery
   const total = sentences.reduce((n, s) => n + s.length, 0);
   let t = (frame - delay) / fps;
   if (t < 0 || t > seconds) return null;
