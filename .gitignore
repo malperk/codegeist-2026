@@ -10,3 +10,4 @@ data/raw/
 .cache/
 __pycache__/
 video/out/
+submission/

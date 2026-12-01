@@ -1,59 +1,55 @@
-# Codegeist 2026: Build with context. Ship with confidence.
+# Bug Origin
 
-Atlassian hackathon on Devpost: https://codegeist2026.devpost.com/ (rules: /rules)
+**A Rovo agent for Jira that turns a bug report into a failing test, then bisects the project's
+history to find the commit that introduced the bug, with the evidence and a confidence it has to
+earn.**
 
-## Key facts (from the official rules, read 2026-11-24)
+Atlassian Codegeist 2026 entry: Apps for Software Teams, Best Agents (Rovo).
 
-| Item | Value |
+- **Try it:** [JUDGES.md](JUDGES.md). Install, add four real bug reports in one click, and get an
+  answer in about two minutes.
+- **Every claim, with its evidence:** [CLAIMS.md](CLAIMS.md).
+- **Demo video:** (YouTube link added at submission).
+
+## How it works
+
+```
+Jira bug ──► Rovo agent (Forge) ──► check-test: run the test on the reported revision ─┐
+   ▲            reads the report,        (Cloud Run, JDK 8 container, no network)      │ FAIL
+   │            writes a JUnit test ◄─── NOCOMPILE / PASS: fix and retry (max 3) ◄─────┤
+   │                                                                                   ▼
+   └── answer + confidence + evidence ◄── bisection over first-parent history ◄── find-bug-origin
+       (issue panel and comment)          (4 builds in parallel, skips unbuildable commits)
+```
+
+- **Confidence comes from a published rule, not from the model** ([harness/bisect_bic.py](harness/bisect_bic.py)):
+  - **high:** the test passes on the commit before;
+  - **medium:** the code under test was born in the commit;
+  - **low:** a lower bound only;
+  - **abstain:** no answer.
+- **The app enforces the agent's limits in code** ([app/src/index.js](app/src/index.js)):
+  - three test checks per issue;
+  - only a checked, failing test can be bisected.
+
+## Results (pre-registered, misses published)
+
+| Benchmark | Exact commit | Right when confident |
+|---|---|---|
+| Apache Commons Lang, held-out run 1 | 6/18 | 6/6 |
+| Commons Lang, run 2 (re-run after fixing published misses) | 12/18 | 12/13 |
+| Google Closure Compiler, held-out run 1 | 3/24 | 3/7 (6/7 after a post-hoc [label audit](benchmark/label_audit/README.md)) |
+
+Details, controls and every miss: [CLAIMS.md](CLAIMS.md).
+
+## Repository
+
+| Path | What it is |
 |---|---|
-| Submission deadline | Tue 22 Dec 2026, 12:00 PT = **20:00 London (GMT)** |
-| Judging | 5 Jan – 3 Feb 2027 |
-| Winners announced | ~15 Feb 2027 |
-| Eligibility | Individuals over age of majority, teams, organizations; UK eligible |
-| Registrants at start | 5,185 (2026-11-24) |
-| Required tech | Forge app integrating at least one of Jira, Confluence, JSM, Bitbucket, Teamwork Graph, Rovo |
-| Testing | Judges install the app from a Forge installation link; full setup instructions required |
-| Video | Under 5 minutes, public on YouTube, shows the app working end to end |
+| [app/](app/) | The Forge app: Rovo agent and actions, queue consumer, UI Kit issue panel and project page |
+| [runner/](runner/) | HTTP front end on Google Cloud Run (Forge Invocation Token checks) |
+| [harness/](harness/) | Building old revisions, running one test, the bisection and its property test |
+| [benchmark/](benchmark/) | Pre-registered benchmarks, drivers, raw results, the label audit |
+| [video/](video/) | The demo video, rendered with Remotion from the recorded data |
+| [docs/HACKATHON-NOTES.md](docs/HACKATHON-NOTES.md) | Working notes: rules, environment, plan |
 
-### Target category and prizes
-- **Apps for Software Teams**: 1st $15,000 (+2 Team '27 tickets), 2nd $8,000, 3rd $5,000.
-  Theme examples: smarter code reviews, deployment awareness, issue triage.
-- Bonus (one per submission, stackable with a grand prize), $1,500 x 6 each:
-  Best Rovo agents (`rovo:agent`, `rovo:skill`, `rovo:action`), Best app with Atlassian MCP
-  (`rovo:mcp`), Best Teamwork Graph integration, Best Marketplace published app.
-- Participation swag for the first 300 eligible submissions.
-
-### Judging (stage 1 pass/fail on theme + required APIs; stage 2 equally weighted)
-1. Technological Implementation: genuine, non-trivial, not a single hardcoded demo path.
-2. Design: complete, coherent product experience.
-3. Potential Impact: credible, specific case for a real problem for a real audience.
-4. Innovation/Idea.
-5. Presentation: video shows it working end to end; who it is for and why it matters.
-
-Tie-break order follows the list above, so technical implementation matters most.
-
-## Environment
-- Free developer site (Jira, Confluence, JSM; Jira space `KAN`). Name kept out of the repo.
-- Forge Developer Space: `Codegeist` (`965da06c-70d0-4f94-98dd-441c7b8a841b`).
-- Forge CLI 16 needs Node 22 or 24; the system Node is 25. Prefix every Forge command with
-  `PATH=/opt/homebrew/opt/node@24/bin:$PATH`.
-- Spike app `spikes/hello-rovo` (Rovo agent + skill preset) is deployed to `development` and
-  installed in Jira. The first `forge install` failed with a transient error; a retry worked.
-- Rovo chat does not appear on the free developer site. Use the Forge demo site instead:
-  `one-atlas-htsv.atlassian.net` (enterprise Jira/Confluence/JSM + Rovo, seeded data,
-  expires 2027-02-22, after judging ends). Created with `forge site provision`.
-- Verified 2026-11-24: in Rovo chat on the demo site, "Hello world agent" called the
-  `rovo-agent-logger` action and `forge logs` showed `Logging message: codegeist spike ok`.
-- The demo site already ships built-in agents named "Jira Triage Agent", "Release Notes
-  Drafter" and "Ops Expert"; our idea must clearly differ from them (Innovation criterion).
-
-## Plan (apply the lessons in ../CLAUDE.md from day one)
-- [x] User: join the hackathon on Devpost and create a free Atlassian Cloud developer site.
-- [x] Get Rovo working and chat with the spike agent (done on the demo site).
-- [ ] Test the judge installation link (developer console sharing; confirm form with user first).
-- [ ] Pick the real user and real problem first (lesson 1), on a well-known open-source codebase (lesson 2).
-- [ ] Pre-register a benchmark with seeded cases and expected outcomes before running (lesson 3).
-- [ ] Forge spike: hello-world app with a Rovo agent or `rovo:mcp` module, installed via sharing link.
-- [ ] CLAIMS.md with one link per claim and per judging criterion (lesson 4).
-- [ ] Multiple real runs with recorded evidence (lesson 8).
-- [ ] Video with the human story first, real voice (lesson 10).
+[PRIVACY.md](PRIVACY.md) · [TERMS.md](TERMS.md)
