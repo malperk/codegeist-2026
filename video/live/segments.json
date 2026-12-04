@@ -1,0 +1,151 @@
+{
+  "source": "video/raw/take1.mkv",
+  "recorded": "2026-12-04, Jira Cloud demo site, Bug Origin production build (version 2.0.0), one continuous screen recording",
+  "note": "Times are seconds in the raw recording. Each segment is sped up to fit its narration; the on-screen badge shows the speed. Nothing is staged: the agent, the search and the answers are the live run.",
+  "segments": [
+    {
+      "id": "live1",
+      "ranges": [
+        [
+          3,
+          27
+        ]
+      ],
+      "narration": "Here it is, live in Jira. This is a new, empty project. The Bug Origin page adds four real bug reports in one click, with the expected answers beside them. The agent never sees those answers."
+    },
+    {
+      "id": "live2",
+      "ranges": [
+        [
+          27,
+          34
+        ],
+        [
+          43,
+          50
+        ]
+      ],
+      "narration": "We open the first one: the crash from 2012. Then we open Rovo chat."
+    },
+    {
+      "id": "live3",
+      "ranges": [
+        [
+          140,
+          183
+        ]
+      ],
+      "narration": "We switch to the Bug Origin agent. It has three actions: read the bug report, check a test, and start the search. We ask it where this bug came from."
+    },
+    {
+      "id": "live4",
+      "ranges": [
+        [
+          183,
+          226
+        ]
+      ],
+      "narration": "The agent reads the report, writes a JUnit test, and runs it on the reported revision. Only a test that fails there may start a search. You can watch each action as it runs."
+    },
+    {
+      "id": "live5",
+      "ranges": [
+        [
+          226,
+          262
+        ]
+      ],
+      "narration": "The Bug Origin panel on the issue shows the agent's test. It failed on the reported revision, so the search starts on Google Cloud Run."
+    },
+    {
+      "id": "live6",
+      "ranges": [
+        [
+          262,
+          356
+        ]
+      ],
+      "timelapse": true,
+      "narration": "Four old versions are built and tested at a time. The panel refreshes itself while it runs."
+    },
+    {
+      "id": "live7",
+      "ranges": [
+        [
+          356,
+          384
+        ]
+      ],
+      "narration": "About two minutes later, the answer, with high confidence. The test passes on the commit before, and fails from this one on. Twenty-nine test runs, and the same answer is posted as a comment."
+    },
+    {
+      "id": "live8",
+      "ranges": [
+        [
+          424,
+          452
+        ]
+      ],
+      "narration": "The commit is a patch from August 2011. It was itself a fix, for another user's class loading problem."
+    },
+    {
+      "id": "live9",
+      "ranges": [
+        [
+          520,
+          532
+        ],
+        [
+          552,
+          600
+        ]
+      ],
+      "narration": "Not every report is a bug. In this one the reporter wrote: my bad, I found the problem. The agent reads that, declines, and starts no search. Declining is a correct answer: a confident guess on a report that is not a bug would only waste a maintainer's time."
+    },
+    {
+      "id": "live10",
+      "ranges": [
+        [
+          662,
+          688
+        ]
+      ],
+      "narration": "The project page lists every result next to the expected answer."
+    },
+    {
+      "id": "live11",
+      "ranges": [
+        [
+          700,
+          707
+        ],
+        [
+          818,
+          846
+        ]
+      ],
+      "narration": "Now a second, unrelated codebase: Google's Closure Compiler, with a crash reported in 2010. Same agent, same question."
+    },
+    {
+      "id": "live12",
+      "ranges": [
+        [
+          880,
+          1062
+        ]
+      ],
+      "timelapse": true,
+      "narration": "This search takes a little longer, about four minutes, shown here as a time-lapse."
+    },
+    {
+      "id": "live13",
+      "ranges": [
+        [
+          1062,
+          1078
+        ]
+      ],
+      "narration": "Again the expected commit, with high confidence."
+    }
+  ]
+}

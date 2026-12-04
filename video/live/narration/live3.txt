@@ -1,0 +1,1 @@
+We switch to the Bug Origin agent. It has three actions: read the bug report, check a test, and start the search. We ask it where this bug came from.

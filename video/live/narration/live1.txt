@@ -1,0 +1,1 @@
+Here it is, live in Jira. This is a new, empty project. The Bug Origin page adds four real bug reports in one click, with the expected answers beside them. The agent never sees those answers.

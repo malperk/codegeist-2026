@@ -1,0 +1,1 @@
+Now a second, unrelated codebase: Google's Closure Compiler, with a crash reported in 2010. Same agent, same question.

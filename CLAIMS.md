@@ -55,4 +55,4 @@ result files; the samples are small, so read them as ranges.
 | Design | The project page adds four real sample reports in one click. The issue panel shows the agent's test, the bisection and the answer with its evidence. See [JUDGES.md](JUDGES.md). |
 | Potential impact | Finding where a regression came from is manual `git bisect` work today. The results above show how often Bug Origin gets it right and when it declines. |
 | Innovation | The agent may only produce a test, and the test is the only evidence the app accepts. Confidence follows a published rule, not the language model. The benchmark labels were audited and corrected with the tool's own method. |
-| Presentation | Demo video (3:10): https://youtu.be/mqyP8ouCJA8 |
+| Presentation | Demo video (4:06), built around one continuous live screen recording in Jira Cloud: https://youtu.be/UIikLBClhDk |

@@ -1,0 +1,180 @@
+[
+ {
+  "id": "live1",
+  "clip": "live/live1.mp4",
+  "audio": "audio/live1.wav",
+  "seconds": 13.57,
+  "frames": 437,
+  "speed": 1.6,
+  "timelapse": false,
+  "captions": [
+   "Here it is, live in Jira.",
+   "This is a new, empty project.",
+   "The Bug Origin page adds four real bug reports in one click, with the expected answers beside them.",
+   "The agent never sees those answers."
+  ]
+ },
+ {
+  "id": "live2",
+  "clip": "live/live2.mp4",
+  "audio": "audio/live2.wav",
+  "seconds": 5.22,
+  "frames": 187,
+  "speed": 2.2,
+  "timelapse": false,
+  "captions": [
+   "We open the first one:",
+   "the crash from 2012.",
+   "Then we open Rovo chat."
+  ]
+ },
+ {
+  "id": "live3",
+  "clip": "live/live3.mp4",
+  "audio": "audio/live3.wav",
+  "seconds": 9.47,
+  "frames": 430,
+  "speed": 3.0,
+  "timelapse": false,
+  "captions": [
+   "We switch to the Bug Origin agent.",
+   "It has three actions:",
+   "read the bug report, check a test, and start the search.",
+   "We ask it where this bug came from."
+  ]
+ },
+ {
+  "id": "live4",
+  "clip": "live/live4.mp4",
+  "audio": "audio/live4.wav",
+  "seconds": 11.25,
+  "frames": 430,
+  "speed": 3.0,
+  "timelapse": false,
+  "captions": [
+   "The agent reads the report, writes a JUnit test, and runs it on the reported revision.",
+   "Only a test that fails there may start a search.",
+   "You can watch each action as it runs."
+  ]
+ },
+ {
+  "id": "live5",
+  "clip": "live/live5.mp4",
+  "audio": "audio/live5.wav",
+  "seconds": 9.0,
+  "frames": 360,
+  "speed": 3.0,
+  "timelapse": false,
+  "captions": [
+   "The Bug Origin panel on the issue shows the agent's test.",
+   "It failed on the reported revision, so the search starts on Google Cloud Run."
+  ]
+ },
+ {
+  "id": "live6",
+  "clip": "live/live6.mp4",
+  "audio": "audio/live6.wav",
+  "seconds": 6.2,
+  "frames": 216,
+  "speed": 13.1,
+  "timelapse": true,
+  "captions": [
+   "Four old versions are built and tested at a time.",
+   "The panel refreshes itself while it runs."
+  ]
+ },
+ {
+  "id": "live7",
+  "clip": "live/live7.mp4",
+  "audio": "audio/live7.wav",
+  "seconds": 12.32,
+  "frames": 400,
+  "speed": 2.1,
+  "timelapse": false,
+  "captions": [
+   "About two minutes later, the answer, with high confidence.",
+   "The test passes on the commit before, and fails from this one on.",
+   "Twenty-nine test runs, and the same answer is posted as a comment."
+  ]
+ },
+ {
+  "id": "live8",
+  "clip": "live/live8.mp4",
+  "audio": "audio/live8.wav",
+  "seconds": 7.17,
+  "frames": 280,
+  "speed": 3.0,
+  "timelapse": false,
+  "captions": [
+   "The commit is a patch from August 2011.",
+   "It was itself a fix, for another user's class loading problem."
+  ]
+ },
+ {
+  "id": "live9",
+  "clip": "live/live9.mp4",
+  "audio": "audio/live9.wav",
+  "seconds": 16.93,
+  "frames": 600,
+  "speed": 3.0,
+  "timelapse": false,
+  "captions": [
+   "Not every report is a bug.",
+   "In this one the reporter wrote:",
+   "my bad, I found the problem.",
+   "The agent reads that, declines, and starts no search.",
+   "Declining is a correct answer:",
+   "a confident guess on a report that is not a bug would only waste a maintainer's time."
+  ]
+ },
+ {
+  "id": "live10",
+  "clip": "live/live10.mp4",
+  "audio": "audio/live10.wav",
+  "seconds": 4.47,
+  "frames": 260,
+  "speed": 3.0,
+  "timelapse": false,
+  "captions": [
+   "The project page lists every result next to the expected answer."
+  ]
+ },
+ {
+  "id": "live11",
+  "clip": "live/live11.mp4",
+  "audio": "audio/live11.wav",
+  "seconds": 8.9,
+  "frames": 350,
+  "speed": 3.0,
+  "timelapse": false,
+  "captions": [
+   "Now a second, unrelated codebase:",
+   "Google's Closure Compiler, with a crash reported in 2010.",
+   "Same agent, same question."
+  ]
+ },
+ {
+  "id": "live12",
+  "clip": "live/live12.mp4",
+  "audio": "audio/live12.wav",
+  "seconds": 4.9,
+  "frames": 177,
+  "speed": 30.8,
+  "timelapse": true,
+  "captions": [
+   "This search takes a little longer, about four minutes, shown here as a time-lapse."
+  ]
+ },
+ {
+  "id": "live13",
+  "clip": "live/live13.mp4",
+  "audio": "audio/live13.wav",
+  "seconds": 3.48,
+  "frames": 160,
+  "speed": 3.0,
+  "timelapse": false,
+  "captions": [
+   "Again the expected commit, with high confidence."
+  ]
+ }
+]

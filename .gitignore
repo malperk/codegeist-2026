@@ -11,3 +11,5 @@ data/raw/
 __pycache__/
 video/out/
 submission/
+video/raw/
+video/public/live/

@@ -1,0 +1,1 @@
+Not every report is a bug. In this one the reporter wrote: my bad, I found the problem. The agent reads that, declines, and starts no search. Declining is a correct answer: a confident guess on a report that is not a bug would only waste a maintainer's time.

@@ -8,6 +8,7 @@ import { Closing } from './Closing';
 import { Scoreboard } from './Scoreboard';
 import { Audit } from './Audit';
 import { ShotScene } from './ShotScene';
+import { Live, liveFrames } from './Live';
 import scenes from './data/scenes.json';
 import lang788 from '../public/shots/lang-788.json';
 import commit from '../public/shots/commit-b82ab99.json';
@@ -49,20 +50,43 @@ const visuals = (i: number): React.ReactNode => {
   }
 };
 
+/** One narrated scene: its visuals, its narration and its captions. */
+export const Scene = ({ i }: { i: number }) => (
+  <>
+    {visuals(i)}
+    <Series>
+      <Series.Sequence offset={Math.round(LEAD * FPS)} durationInFrames={frames(i) - Math.round(LEAD * FPS)}>
+        <Audio src={staticFile(scenes[i].audio)} />
+        <Captions sentences={scenes[i].captions} seconds={scenes[i].seconds} />
+      </Series.Sequence>
+    </Series>
+  </>
+);
+
 export const Main = () => (
   <AbsoluteFill style={{ background: '#0b1020' }}>
     <Series>
       {scenes.map((s, i) => (
-        <Series.Sequence key={s.id} durationInFrames={frames(i)}>
-          {visuals(i)}
-          <Series>
-            <Series.Sequence offset={Math.round(LEAD * FPS)} durationInFrames={frames(i) - Math.round(LEAD * FPS)}>
-              <Audio src={staticFile(s.audio)} />
-              <Captions sentences={s.captions} seconds={s.seconds} />
-            </Series.Sequence>
-          </Series>
-        </Series.Sequence>
+        <Series.Sequence key={s.id} durationInFrames={frames(i)}><Scene i={i} /></Series.Sequence>
       ))}
+    </Series>
+  </AbsoluteFill>
+);
+
+/**
+ * The submitted video: the story (scenes 1-2), the live screen recording in Jira, then the
+ * measured results, the label audit and the closing card (scenes 7, 8, 10).
+ */
+const BEFORE = [0, 1];
+const AFTER = [6, 7, 9];
+export const finalFrames = [...BEFORE, ...AFTER].reduce((n, i) => n + frames(i), 0) + liveFrames;
+
+export const Final = () => (
+  <AbsoluteFill style={{ background: '#0b1020' }}>
+    <Series>
+      {BEFORE.map((i) => <Series.Sequence key={i} durationInFrames={frames(i)}><Scene i={i} /></Series.Sequence>)}
+      <Series.Sequence durationInFrames={liveFrames}><Live /></Series.Sequence>
+      {AFTER.map((i) => <Series.Sequence key={i} durationInFrames={frames(i)}><Scene i={i} /></Series.Sequence>)}
     </Series>
   </AbsoluteFill>
 );

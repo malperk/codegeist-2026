@@ -1,5 +1,26 @@
 # Bug Origin demo video: script and shot list
 
+## Submitted version (4:06): `Final` composition
+The submitted video (https://youtu.be/UIikLBClhDk) is the `Final` composition in `src/Main.tsx`:
+scenes 1-2 below, then a live screen recording in Jira, then scenes 7, 8 and 10.
+
+- **Why:** the organisers asked for footage of the app running in the Atlassian product, not only
+  slides and screenshots (draft 3 was built from screenshots).
+- **The recording:** one continuous screen recording, 4 Dec 2026, on the Jira Cloud demo site with
+  the production build (2.0.0) in a new, empty project.
+  - It covers: adding the four sample reports, the Rovo agent on LANG-788, the issue panel, the
+    bisection and its answer (b82ab99340, high, 29 runs in 136 s), the commit on GitHub, the decline
+    on LANG-639, the project results, and Closure Compiler #311 (2581851be3, high, 29 runs in 218 s).
+- **Editing:** `live/segments.json` lists the raw time ranges and the narration of each segment.
+  - `live/build_live.py` narrates each one, speeds it up to fit (at most x3; the two waits are
+    time-lapses) and blurs the presenter's name (macOS Vision OCR) and the GitHub avatar.
+  - Every frame carries a "LIVE RECORDING" badge with the speed.
+  - The raw recording (`video/raw/`) and the clips (`public/live/`) are not in git.
+
+Render: `uv run video/live/build_live.py`, then `npx remotion render Final out/bug-origin-live.mp4`.
+
+## Draft 3 (Main composition)
+
 Target length: about 3:10 (draft 3: 3:10) (rules: under 5 minutes, YouTube). Narration: Kokoro `af_heart`, one
 audio file per scene; each scene lasts as long as its narration plus a short pause. Captions are
 burned in. No music, or royalty-free only.
